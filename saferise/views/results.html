@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Mis rutas | SafeRise{% endblock %}
+{% block content %}
+  <h1>Mi perfil de necesidades</h1>
+  {% if diagnosis.diagnosis_results %}
+    {% set priorities = {"high": "Alta", "medium": "Media", "low": "Baja"} %}
+    <table>
+      <thead><tr><th scope="col">Área</th><th scope="col">Puntaje</th><th scope="col">Prioridad</th></tr></thead>
+      <tbody>
+        {% for result in diagnosis.diagnosis_results|sort(attribute="score", reverse=true) %}
+          <tr>
+            <th scope="row">{{ result.category.name if result.category else "Área" }}</th>
+            <td>{{ result.score }}</td>
+            <td>{{ priorities.get(result.priority, result.priority) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  <h2>Mis rutas recomendadas</h2>
+  {% if routes %}
+    {% include "route_list.html" %}
+  {% else %}
+    <p>No hay rutas asignadas para este diagnóstico.</p>
+  {% endif %}
+  <p><a href="{{ url_for('web.catalog') }}">Explorar el catálogo</a></p>
+  <p><a href="{{ url_for('web.questionnaire') }}">Responder de nuevo</a></p>
+{% endblock %}

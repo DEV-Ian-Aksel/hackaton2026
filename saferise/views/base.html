@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <title>{% block title %}SafeRise{% endblock %}</title>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('web.home') }}">SafeRise</a>
+    <nav aria-label="Navegación principal">
+    {% if session.get('access_token') %}
+      <a href="{{ url_for('web.questionnaire') }}">Cuestionario</a>
+      <a href="{{ url_for('web.latest_results') }}">Mis rutas</a>
+      <a href="{{ url_for('web.catalog') }}">Catálogo</a>
+      <a href="{{ url_for('web.redeem') }}">Membresía</a>
+      <form method="post" action="{{ url_for('web.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button class="secondary" type="submit">Cerrar sesión</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('web.login') }}">Ingresar</a>
+      <a href="{{ url_for('web.register') }}">Crear cuenta</a>
+    {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}
+      <p role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

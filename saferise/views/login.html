@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión | SafeRise{% endblock %}
+{% block content %}
+  <h1>Iniciar sesión</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <p><label>Correo <input type="email" name="email" autocomplete="username" required></label></p>
+    <p><label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label></p>
+    <button type="submit">Ingresar</button>
+  </form>
+  <p><a href="{{ url_for('web.register') }}">Crear una cuenta</a></p>
+{% endblock %}

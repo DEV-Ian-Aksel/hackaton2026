@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Membresía institucional | SafeRise{% endblock %}
+{% block content %}
+  <h1>Membresía institucional</h1>
+  <p>Ingresa el código que te compartió tu institución para habilitar sus recursos.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <p><label>Código institucional
+      <input type="text" name="code" autocomplete="off" spellcheck="false" required>
+    </label></p>
+    <button type="submit">Canjear código</button>
+  </form>
+{% endblock %}

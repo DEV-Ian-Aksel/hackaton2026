@@ -1,0 +1,18 @@
+{% for route in routes %}
+  <section class="route">
+    <h3>{{ route.title }}</h3>
+    {% if route.description %}<p>{{ route.description }}</p>{% endif %}
+    {% if route.resources %}
+      <ul>
+        {% for resource in route.resources %}
+          {% set link = resource.url|external_url %}
+          <li>
+            {% if link %}<a href="{{ link }}">{{ resource.title }}</a>
+            {% else %}{{ resource.title }}{% endif %}
+            {% if resource.institution_id %}<small> · Institucional</small>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endfor %}
