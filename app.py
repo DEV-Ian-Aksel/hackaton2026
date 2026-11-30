@@ -2,11 +2,19 @@ import os
 
 from flask import Flask
 
-from saferise.controllers.web import web
+from saferise.controllers.administrador.web import administrador
+from saferise.controllers.administrador_organizacion.web import administrador_organizacion
+from saferise.controllers.seguridad import register_shared
+from saferise.controllers.usuario.web import web
+from saferise.controllers.usuario_organizacion.web import usuario_organizacion
 
 
 def create_app(config=None):
-    app = Flask(__name__, template_folder="saferise/views", static_folder="saferise/static")
+    app = Flask(
+        __name__,
+        template_folder="saferise/views",
+        static_folder="saferise/static",
+    )
     app.config.from_mapping(
         SECRET_KEY=os.getenv("FLASK_SECRET_KEY"),
         SUPABASE_URL=os.getenv("SUPABASE_URL"),
@@ -22,5 +30,9 @@ def create_app(config=None):
             variable = "FLASK_SECRET_KEY" if name == "SECRET_KEY" else name
             raise RuntimeError(f"Configura {variable} en el entorno.")
 
+    register_shared(app)
     app.register_blueprint(web)
+    app.register_blueprint(usuario_organizacion, url_prefix="/usuario-organizacion")
+    app.register_blueprint(administrador_organizacion, url_prefix="/administrador-organizacion")
+    app.register_blueprint(administrador, url_prefix="/administrador")
     return app

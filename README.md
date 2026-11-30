@@ -18,10 +18,14 @@ profesional, emprendimiento e igualdad laboral.
 
 ## Estructura MVC
 
-- `app.py` configura Flask y registra las rutas web.
-- `saferise/models/` conecta con Supabase Auth y con las tablas `questionnaires`, `questions`, `question_options`, `assigned_routes`, `routes` y `resources`. El guardado llama a `submit_saferise_onboarding`, que calcula el diagnóstico y asigna rutas en la base de datos.
-- `saferise/controllers/` recibe los formularios, administra la sesión y coordina las llamadas a los modelos.
-- `saferise/views/` contiene las plantillas Jinja de registro, ingreso, cuestionario, diagnóstico, catálogo y membresía.
+`app.py` configura Flask y registra un blueprint por perfil. Las vistas están en `views/`, los controladores en `controllers/` y los modelos en `models/`. Dentro de cada una hay una carpeta por perfil:
+
+- `usuario` es el usuario normal: cuestionario, diagnóstico, catálogo y membresía.
+- `usuario_organizacion` es el usuario de una organización. Arranca en `/usuario-organizacion`.
+- `administrador_organizacion` es el administrador de una organización. Arranca en `/administrador-organizacion`.
+- `administrador` es el administrador de la plataforma. Arranca en `/administrador`.
+
+El ingreso, el registro, la sesión y Supabase quedan en la raíz de esas carpetas porque los usan todos los perfiles. El guardado del cuestionario llama a `submit_saferise_onboarding`, que calcula el diagnóstico y asigna rutas en la base de datos.
 
 Las consultas autenticadas usan el token de la cuenta para que Supabase aplique
 sus políticas de seguridad por fila. El flujo requiere el esquema y las
