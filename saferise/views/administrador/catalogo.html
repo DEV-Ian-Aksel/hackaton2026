@@ -8,6 +8,13 @@
     </select>
   </label>
   <label>Descripción<textarea name="description" rows="3" maxlength="1200">{{ item.description or '' if item else '' }}</textarea></label>
+  <label>Recomendar para
+    <select name="recommendation_band">
+      {% for value, label in [('any', 'Prioridad media o alta'), ('medium', 'Prioridad media'), ('high', 'Prioridad alta')] %}
+        <option value="{{ value }}"{% if item and item.recommendation_band == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
   <label class="admin-check"><input type="checkbox" name="published"{% if item and item.published %} checked{% endif %}> Ruta publicada</label>
   <button class="button primary" type="submit">Guardar ruta</button>
 {% endmacro %}

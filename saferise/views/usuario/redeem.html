@@ -7,7 +7,12 @@
     {% if institutions %}
       <ul class="resource-list personal-list">
         {% for institution in institutions %}
-          <li><strong>{{ institution.name }}</strong><span class="pill {{ 'mint' if institution.active else 'pink' }}">{{ 'Activa' if institution.active else 'Sin vigencia' }}</span></li>
+          <li>
+            <div><strong>{{ institution.name }}</strong>
+              {% if institution.active %}<small><a href="{{ url_for('usuario_organizacion.inicio', institucion=institution.id) }}">Abrir mi organización {{ icon('arrow') }}</a></small>{% endif %}
+            </div>
+            <span class="pill {{ 'mint' if institution.active else 'pink' }}">{{ 'Activa' if institution.active else 'Sin vigencia' }}</span>
+          </li>
         {% endfor %}
       </ul>
     {% endif %}
@@ -19,7 +24,7 @@
       </label>
       <button type="submit" class="button primary">Canjear código {{ icon('arrow') }}</button>
     </form>
-    <p><a href="{{ url_for('web.catalog') }}">Volver al catálogo</a></p>
+    <p><a href="{{ url_for('web.profile') }}">Volver a mi perfil</a></p>
   </section>
 </div>
 {% endblock %}

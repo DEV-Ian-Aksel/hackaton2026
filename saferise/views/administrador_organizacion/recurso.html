@@ -12,6 +12,6 @@
   {% else %}
     <p>Se necesita una ruta publicada para guardar el borrador.</p>
   {% endif %}
-  <p><a href="{{ url_for('administrador_organizacion.inicio', organizacion=g.institution.id, _anchor='recursos') }}">Volver a recursos</a></p>
+  <p><a href="{{ url_for('administrador_organizacion.inicio', organizacion=g.institution.id, seccion='recursos') }}">Volver a recursos</a></p>
 </section>
 {% endblock %}

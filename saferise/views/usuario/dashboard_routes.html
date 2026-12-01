@@ -1,0 +1,17 @@
+<section class="panel dashboard-routes" id="rutas">
+  <div class="section-header"><h2>Tus rutas recomendadas</h2></div>
+  {% if routes %}
+    {% for route in routes %}
+      <article class="dashboard-route">
+        <div>
+          <h3>{{ route.title }}</h3>
+          {% if route.category %}<p>{{ route.category.name }}</p>{% endif %}
+        </div>
+        <a class="button secondary" href="{{ url_for('web.results', diagnosis_id=diagnosis.id, _anchor='ruta-' ~ route.id) }}">Ver ruta {{ icon('arrow') }}</a>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>{{ 'Explora las rutas disponibles en el catálogo.' if diagnosis else 'Completa el diagnóstico para ver recomendaciones según tus respuestas.' }}</p>
+    <a class="button primary" href="{{ url_for('web.catalog' if diagnosis else 'web.questionnaire') }}">{{ 'Ver catálogo' if diagnosis else 'Iniciar diagnóstico' }}</a>
+  {% endif %}
+</section>

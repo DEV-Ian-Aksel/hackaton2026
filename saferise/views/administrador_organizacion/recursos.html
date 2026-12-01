@@ -1,0 +1,34 @@
+<section class="panel">
+  <p class="muted">Propón recursos para las rutas del catálogo. El equipo de administración general revisa los borradores antes de publicarlos para los miembros.</p>
+  {% if resources %}
+  <div class="org-table-wrap" tabindex="0" role="region" aria-label="Recursos institucionales">
+    <table class="org-table">
+      <thead><tr><th scope="col">Recurso</th><th scope="col">Ruta</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        {% for resource in resources %}
+        <tr>
+          <th scope="row">
+            {% set link = resource.url|external_url %}
+            {% if link %}<a href="{{ link }}" rel="noreferrer">{{ resource.title }}</a>{% else %}{{ resource.title }}{% endif %}
+            <small>{{ kinds.get(resource.kind, resource.kind) }}</small>
+          </th>
+          <td>{{ resource.routes.title if resource.routes else '—' }}</td>
+          <td><span class="pill {{ 'mint' if resource.published else 'lilac' }}">{{ 'Publicado' if resource.published else 'Borrador' }}</span>
+            {% if not resource.published %}<small><a href="{{ url_for('administrador_organizacion.resource_form', resource_id=resource.id, organizacion=org) }}">Editar borrador</a></small>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Aún no hay recursos institucionales.</p>{% endif %}
+  <details class="org-resource-form org-disclosure">
+    <summary>Proponer recurso</summary>
+    {% if routes %}
+    <form method="post" action="{{ url_for('administrador_organizacion.resource_form', organizacion=org) }}" class="form-stack">
+      {{ csrf() }}
+      {{ resource_fields(routes, kinds) }}
+    </form>
+    {% else %}<p class="muted">Se necesita una ruta publicada para proponer recursos.</p>{% endif %}
+  </details>
+</section>

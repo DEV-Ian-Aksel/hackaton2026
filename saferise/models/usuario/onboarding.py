@@ -1,7 +1,7 @@
 from saferise.models.supabase import request
 
 
-ROUTE_FIELDS = "id,title,description,category:diagnosis_categories(name),resources(id,title,url,institution_id,published)"
+ROUTE_FIELDS = "id,title,description,category_id,category:diagnosis_categories(name),resources(id,title,url,institution_id,published)"
 
 
 def questionnaire(token):
@@ -38,25 +38,29 @@ def submit(token, questionnaire_id, option_ids):
     )
 
 
-def assigned_routes(token, diagnosis_id):
+def assigned_routes(token, diagnosis):
     rows = request(
         "GET",
         "rest/v1/assigned_routes",
         token=token,
         params={
             "select": f"route:routes({ROUTE_FIELDS})",
-            "diagnosis_id": f"eq.{diagnosis_id}",
+            "diagnosis_id": f"eq.{diagnosis['id']}",
             "route.published": "eq.true",
             "route.resources.published": "eq.true",
             "order": "route_id",
         },
     )
-    return [row["route"] for row in rows if row["route"]]
+    scores = {result["category_id"]: result["score"] for result in diagnosis["diagnosis_results"]}
+    return sorted(
+        (row["route"] for row in rows if row["route"]),
+        key=lambda route: (-scores.get(route["category_id"], 0), route["id"]),
+    )
 
 
 def diagnosis(token, user_id, diagnosis_id=None):
     params = {
-        "select": "id,generated_at,engine_version,diagnosis_results(score,priority,category:diagnosis_categories(name))",
+        "select": "id,generated_at,engine_version,diagnosis_results(category_id,score,priority,category:diagnosis_categories(name))",
         "user_id": f"eq.{user_id}",
         "order": "generated_at.desc,id.desc",
         "limit": 1,

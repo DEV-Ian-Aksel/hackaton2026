@@ -1,6 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
-from saferise.controllers.seguridad import start_session
+from saferise.controllers.seguridad import AREA_HOMES, AREA_LOGINS, start_session
 from saferise.models import auth, support
 from saferise.models.supabase import SupabaseError
 from saferise.models.usuario import library, memberships, onboarding, profile as profiles
@@ -29,7 +29,7 @@ LOCATIONS = (
 @web.get("/")
 def landing():
     if session.get("access_token"):
-        return redirect(url_for(HOME_ENDPOINT))
+        return redirect(url_for(AREA_HOMES.get(session.get("area"), HOME_ENDPOINT)))
     return render_template("landing.html")
 
 
@@ -40,8 +40,9 @@ def home():
         return redirect(url_for(LOGIN_ENDPOINT))
     if memberships.active(token, session["user_id"]):
         return redirect(url_for("usuario_organizacion.inicio"))
+    session.pop("member_institution", None)
     diagnosis = onboarding.diagnosis(token, session["user_id"])
-    routes = onboarding.assigned_routes(token, diagnosis["id"]) if diagnosis else []
+    routes = onboarding.assigned_routes(token, diagnosis) if diagnosis else []
     profile = profiles.get(token, session["user_id"])
     return render_template("usuario/home.html", diagnosis=diagnosis, routes=routes, profile=profile)
 
@@ -49,7 +50,7 @@ def home():
 @web.route("/ingresar", methods=["GET", "POST"])
 def login():
     if request.method == "GET" and session.get("access_token"):
-        return redirect(url_for(HOME_ENDPOINT))
+        return redirect(url_for(AREA_HOMES.get(session.get("area"), HOME_ENDPOINT)))
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
@@ -75,7 +76,7 @@ def register():
     options = {"purposes": PURPOSES, "locations": LOCATIONS}
     if request.method == "GET":
         if session.get("access_token"):
-            return redirect(url_for(HOME_ENDPOINT))
+            return redirect(url_for(AREA_HOMES.get(session.get("area"), HOME_ENDPOINT)))
         return render_template(REGISTER_TEMPLATE, **options)
 
     email = request.form.get("email", "").strip()
@@ -110,8 +111,9 @@ def register():
 
 @web.post("/salir")
 def logout():
+    area = request.form.get("area", session.get("area"))
     session.clear()
-    return redirect(url_for("web.landing"), code=303)
+    return redirect(url_for(AREA_LOGINS.get(area, "web.landing")), code=303)
 
 
 @web.route("/cuestionario", methods=["GET", "POST"])
@@ -163,7 +165,7 @@ def results(diagnosis_id):
     diagnosis = onboarding.diagnosis(token, session["user_id"], diagnosis_id)
     if diagnosis is None:
         return render_template("status.html", message="Diagnóstico no disponible."), 404
-    routes = onboarding.assigned_routes(token, diagnosis_id)
+    routes = onboarding.assigned_routes(token, diagnosis)
     return render_template("usuario/results.html", diagnosis=diagnosis, routes=routes, **library_status(token))
 
 

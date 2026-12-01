@@ -141,6 +141,23 @@ begin
     ) then
       raise exception 'Low-priority area was assigned a route';
     end if;
+    if not exists (
+      select 1 from public.assigned_routes a join public.routes r on r.id = a.route_id
+      join public.diagnosis_categories c on c.id = r.category_id
+      where a.diagnosis_id = mixed_diagnosis_id and c.name = 'Emprendimiento' and r.recommendation_band = 'medium'
+    ) or not exists (
+      select 1 from public.assigned_routes a join public.routes r on r.id = a.route_id
+      join public.diagnosis_categories c on c.id = r.category_id
+      where a.diagnosis_id = test_diagnosis_id and c.name = 'Emprendimiento' and r.recommendation_band = 'high'
+    ) or exists (
+      select 1 from public.assigned_routes a join public.routes r on r.id = a.route_id
+      join public.diagnosis_results d on d.category_id = r.category_id and d.diagnosis_id = a.diagnosis_id
+      where a.diagnosis_id = mixed_diagnosis_id
+        and ((d.priority = 'medium' and r.recommendation_band = 'high')
+          or (d.priority = 'high' and r.recommendation_band = 'medium'))
+    ) then
+      raise exception 'Medium and high priorities must select different recommendations';
+    end if;
   end if;
   insert into public.user_completed_routes (route_id) values (route_id);
 

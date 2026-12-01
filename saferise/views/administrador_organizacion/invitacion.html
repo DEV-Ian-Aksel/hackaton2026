@@ -8,7 +8,7 @@
   <input id="invitation-code" value="{{ code }}" readonly>
   <div class="actions org-invite-actions">
     <button class="button primary" type="button" data-copy-invitation hidden>Copiar código</button>
-    <a href="{{ url_for('administrador_organizacion.inicio', organizacion=institution.id, _anchor='invitaciones') }}">Volver al panel</a>
+    <a href="{{ url_for('administrador_organizacion.inicio', organizacion=institution.id, seccion='invitaciones') }}">Volver a invitaciones</a>
   </div>
   <output data-copy-status></output>
 </section>

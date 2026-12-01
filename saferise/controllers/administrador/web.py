@@ -53,7 +53,7 @@ def login():
         raise
     if not dashboard.has_role(data["access_token"], data["user"]["id"]):
         return render_template(LOGIN_TEMPLATE, email=email, error="Esta cuenta no tiene acceso a la administración general."), 403
-    start_session(data)
+    start_session(data, area=administrador.name)
     return redirect(url_for(HOME), code=303)
 
 
@@ -72,7 +72,7 @@ def section(page):
         context["institutions"] = dashboard.rows(token, "institutions", INSTITUTION_FIELDS, order="name,id")
     elif page == "catalogo":
         context.update(
-            routes=dashboard.rows(token, "routes", "id,title,description,category_id,published", order="title,id"),
+            routes=dashboard.rows(token, "routes", "id,title,description,category_id,published,recommendation_band", order="title,id"),
             categories=dashboard.rows(token, "diagnosis_categories", "id,name", order="name,id"),
             resources=dashboard.rows(token, "resources", "id,title,kind,url,route_id,institution_id,published,institutions(name)", order="published.asc,id.desc"),
             kinds=RESOURCE_KINDS,
@@ -143,6 +143,11 @@ def save_route(route_id=None):
     if not 1 <= len(title) <= 180 or not category or len(description) > 1200:
         return feedback("catalogo", "Revisa el título, la descripción y el área.")
     values = dict(title=title, description=description, category_id=category, published="published" in request.form)
+    band = request.form.get("recommendation_band")
+    if band is not None:
+        if band not in ("any", "medium", "high"):
+            return feedback("catalogo", "Selecciona una prioridad válida.")
+        values["recommendation_band"] = band
     return submit("catalogo", lambda: dashboard.save(g.admin_token, "routes", values, route_id), "Ruta guardada.")
 
 

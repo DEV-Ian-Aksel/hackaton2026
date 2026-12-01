@@ -26,16 +26,22 @@ def institution_rpc(token, institution_id, name, **values):
     )
 
 
-def overview(token, institution_id):
+def license_stats(token, institution_id):
     stats = institution_rpc(token, institution_id, "saferise_institution_stats")
     if not stats:
         raise SupabaseError(403)
-    accesses = institution_rpc(token, institution_id, "saferise_institution_access")
-    resources = request(
+    return stats[0]
+
+
+def member_accesses(token, institution_id):
+    return institution_rpc(token, institution_id, "saferise_institution_access")
+
+
+def institutional_resources(token, institution_id):
+    return request(
         "GET", "rest/v1/resources", token=token,
         params={"institution_id": f"eq.{institution_id}", "select": "id,title,kind,url,route_id,published,routes(title)", "order": "id.desc"},
     )
-    return stats[0], accesses, resources
 
 
 def published_routes(token):

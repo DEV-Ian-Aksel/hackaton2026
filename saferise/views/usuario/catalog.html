@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Catálogo y directorio · SafeRise{% endblock %}
+{% block title %}Catálogo de rutas · SafeRise{% endblock %}
 {% block content %}
 <section class="title-strip">
-  <h1>Catálogo y directorio</h1>
-  <a href="{{ url_for('web.my_library') }}">Mi lista {{ icon('arrow') }}</a>
+  <h1>Catálogo de rutas</h1>
 </section>
 <div class="catalog-layout">
   <aside class="stack">
@@ -14,7 +13,7 @@
           <input type="search" name="q" value="{{ query }}" placeholder="Nombre o tema">
         </label>
         <fieldset class="area-filter">
-          <legend>Categorías principales</legend>
+          <legend>Área</legend>
           <div>
             <label><input type="radio" name="area" value=""{% if not category %} checked{% endif %}><span>Todas</span></label>
             {% for name in categories %}

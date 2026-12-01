@@ -6,12 +6,14 @@ from flask import abort, flash, redirect, render_template, request, session, url
 from saferise.models.supabase import SupabaseError
 
 AREA_LOGINS = {"administrador": "administrador.login", "administrador_organizacion": "administrador_organizacion.login"}
+AREA_HOMES = {"administrador": "administrador.inicio", "administrador_organizacion": "administrador_organizacion.inicio"}
 
 
-def start_session(data):
+def start_session(data, area="web"):
     session.clear()
     session["access_token"] = data["access_token"]
     session["user_id"] = data["user"]["id"]
+    session["area"] = area
 
 
 def register_shared(app):
@@ -50,9 +52,10 @@ def register_shared(app):
     @app.errorhandler(SupabaseError)
     def handle_supabase_error(error):
         if error.status == 401 and session.get("access_token"):
+            area = request.blueprint if request.blueprint in AREA_LOGINS else session.get("area")
             session.clear()
             flash("Tu sesión caducó. Vuelve a iniciar sesión.")
-            login_endpoint = AREA_LOGINS.get(request.blueprint, "web.login")
+            login_endpoint = AREA_LOGINS.get(area, "web.login")
             return redirect(url_for(login_endpoint))
         if error.status == 400 and request.endpoint == "web.questionnaire" and request.method == "POST":
             return render_template("status.html", message="No se pudo guardar el cuestionario. Revisa tus respuestas."), 400

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Mi perfil y resultados · SafeRise{% endblock %}
+{% block title %}Mi perfil · SafeRise{% endblock %}
 {% block content %}
 <div class="split profile-layout">
   <div class="stack">
     <section class="panel profile-intro">
       <span class="avatar">{{ details.full_name[0]|upper if details and details.full_name else icon('user') }}</span>
-      <div><h1>{{ details.full_name if details and details.full_name else 'Mi perfil y resultados' }}</h1>
-      {% if details and details.occupation %}<p>{{ details.occupation }}</p>{% endif %}</div>
+      <div><h1>Mi perfil</h1>
+      {% if details and details.full_name %}<p>{{ details.full_name }}</p>{% endif %}</div>
     </section>
     <section class="panel">
     <h2>Mis datos</h2>
@@ -49,7 +49,6 @@
     <section class="panel">
       <h2>Mi cuenta</h2>
       <ul class="resource-list">
-        <li><a href="{{ url_for('web.my_library') }}">Mi lista {{ icon('arrow') }}</a></li>
         <li><a href="{{ url_for('web.redeem') }}">Membresías {{ icon('arrow') }}</a></li>
         <li><a href="{{ url_for('web.change_password') }}">Cambiar contraseña {{ icon('arrow') }}</a></li>
       </ul>

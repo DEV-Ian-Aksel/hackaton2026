@@ -58,10 +58,10 @@ La versión 2 tiene 12 preguntas, tres por área. Las respuestas valen 0, 1 o 2.
 | Puntaje | Prioridad | Resultado |
 | --- | --- | --- |
 | 0 a 24 | Baja | El área queda en el perfil y sus recursos siguen disponibles en el catálogo. |
-| 25 a 74 | Media | SafeRise recomienda las rutas publicadas del área. |
-| 75 a 100 | Alta | SafeRise recomienda las rutas publicadas del área. |
+| 25 a 74 | Media | SafeRise recomienda rutas introductorias del área. |
+| 75 a 100 | Alta | SafeRise recomienda rutas con acciones concretas. Si el área no tiene una ruta publicada para prioridad alta, muestra la introductoria. |
 
-El puntaje refleja el interés que la usuaria expresó en recibir orientación. Los diagnósticos de la primera versión conservan su escala original.
+El puntaje refleja el interés que la usuaria expresó en recibir orientación. Las recomendaciones aparecen en orden de puntaje, de mayor a menor. El catálogo ofrece todas las rutas publicadas. Los resultados existentes conservan sus rutas asignadas y su escala original.
 
 ### Pruebas automatizadas
 
@@ -85,4 +85,4 @@ El ingreso, el registro, la sesión y Supabase quedan en la raíz de esas carpet
 Las consultas autenticadas usan el token de la cuenta para que Supabase aplique
 sus políticas de seguridad por fila. El flujo requiere el esquema y las
 migraciones de SafeRise en el proyecto Supabase configurado.
-El panel institucional requiere una membresía no revocada y una licencia habilitada y vigente. En **Avisos** aparecen recordatorios dentro del panel sobre el vencimiento y el diagnóstico pendiente.
+El panel institucional requiere una membresía no revocada y una licencia habilitada y vigente. En **Membresía** puedes ver la fecha de vencimiento. El menú de la usuaria conserva la institución seleccionada al volver desde **Catálogo**, **Mi lista** o **Perfil**.
