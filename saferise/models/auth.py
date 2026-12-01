@@ -1,9 +1,11 @@
 from saferise.models.supabase import request
 
 
-def sign_up(email, password):
+def sign_up(email, password, user_metadata=None):
     return request(
-        "POST", "auth/v1/signup", json={"email": email, "password": password}
+        "POST",
+        "auth/v1/signup",
+        json={"email": email, "password": password, "data": user_metadata or {}},
     )
 
 

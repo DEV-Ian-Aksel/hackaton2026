@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  {% block styles %}{% endblock %}
   <title>{% block title %}SafeRise{% endblock %}</title>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
     <a class="brand" href="{{ url_for('web.home') }}">SafeRise</a>
     <nav aria-label="Navegación principal">
@@ -25,7 +26,7 @@
     {% endif %}
     </nav>
   </header>
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% for message in get_flashed_messages() %}
       <p role="status">{{ message }}</p>
     {% endfor %}

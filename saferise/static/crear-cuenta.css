@@ -1,5 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap");
 
+.sr-register-page {
+  background: #fff9fa;
+}
+
+.sr-register-page > .site-header {
+  display: none;
+}
+
+.sr-register-main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .sr-signup,
 .sr-signup * {
   box-sizing: border-box;
