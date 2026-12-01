@@ -11,8 +11,7 @@ web = Blueprint("web", __name__)
 
 @web.get("/")
 def home():
-    target = "web.latest_results" if session.get("access_token") else "web.login"
-    return redirect(url_for(target))
+    return render_template("index.html")
 
 
 @web.route("/ingresar", methods=["GET", "POST"])
@@ -44,12 +43,31 @@ def register():
 
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
-    if not email or len(password) < 6:
-        message = "Escribe tu correo y una contraseña de al menos seis caracteres."
+    display_name = request.form.get("display_name", "").strip()
+    municipality = request.form.get("municipality", "").strip()
+    purpose = request.form.get("purpose", "").strip()
+    valid_purposes = {"emprender", "asesoria", "mentoria"}
+    if (
+        not email
+        or len(password) < 8
+        or not display_name
+        or not municipality
+        or purpose not in valid_purposes
+        or request.form.get("accept_terms") != "yes"
+    ):
+        message = "Completa todos los campos, acepta los términos y usa una contraseña de al menos ocho caracteres."
         return render_template("register.html", error=message), 400
 
     try:
-        data = auth.sign_up(email, password)
+        data = auth.sign_up(
+            email,
+            password,
+            {
+                "display_name": display_name,
+                "municipality": municipality,
+                "purpose": purpose,
+            },
+        )
     except SupabaseError as error:
         if error.status in (400, 422, 429):
             message = "No se pudo crear la cuenta. Revisa los datos o inténtalo más tarde."

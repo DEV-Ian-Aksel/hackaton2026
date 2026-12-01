@@ -1,12 +1,17 @@
 import os
-
+ 
 from flask import Flask
+from dotenv import load_dotenv
+
+ 
 
 from saferise.controllers.administrador.web import administrador
 from saferise.controllers.administrador_organizacion.web import administrador_organizacion
 from saferise.controllers.seguridad import register_shared
 from saferise.controllers.usuario.web import web
 from saferise.controllers.usuario_organizacion.web import usuario_organizacion
+
+load_dotenv()  # Carga las variables de tu archivo .env
 
 
 def create_app(config=None):
@@ -36,3 +41,9 @@ def create_app(config=None):
     app.register_blueprint(administrador_organizacion, url_prefix="/administrador-organizacion")
     app.register_blueprint(administrador, url_prefix="/administrador")
     return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=True)
