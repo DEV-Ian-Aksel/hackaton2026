@@ -1,7 +1,7 @@
 from saferise.models.supabase import request
 
 
-ROUTE_FIELDS = "id,title,description,category:diagnosis_categories(name),resources(id,title,url,institution_id)"
+ROUTE_FIELDS = "id,title,description,category:diagnosis_categories(name),resources(id,title,url,institution_id,published)"
 
 
 def questionnaire(token):
@@ -54,7 +54,7 @@ def assigned_routes(token, diagnosis_id):
 
 def diagnosis(token, user_id, diagnosis_id=None):
     params = {
-        "select": "id,diagnosis_results(score,priority,category:diagnosis_categories(name))",
+        "select": "id,generated_at,diagnosis_results(score,priority,category:diagnosis_categories(name))",
         "user_id": f"eq.{user_id}",
         "order": "generated_at.desc,id.desc",
         "limit": 1,

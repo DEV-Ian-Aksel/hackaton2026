@@ -37,6 +37,8 @@ def home():
     token = session.get("access_token")
     if not token:
         return redirect(url_for(LOGIN_ENDPOINT))
+    if memberships.active(token, session["user_id"]):
+        return redirect(url_for("usuario_organizacion.inicio"))
     diagnosis = onboarding.diagnosis(token, session["user_id"])
     routes = onboarding.assigned_routes(token, diagnosis["id"]) if diagnosis else []
     profile = profiles.get(token, session["user_id"])
@@ -238,4 +240,4 @@ def redeem():
             return render_template("usuario/redeem.html", error=message), error.status
         raise
     flash("Membresía activada. Ya puedes consultar los recursos disponibles.")
-    return redirect(url_for("web.catalog"), code=303)
+    return redirect(url_for("usuario_organizacion.inicio"), code=303)
