@@ -13,7 +13,7 @@ profesional, emprendimiento e igualdad laboral.
 
 1. Crea una cuenta y confirma el correo si Supabase lo solicita. También puedes ingresar con una cuenta existente.
 2. Desde **Rutas e inicio**, abre **Diagnóstico**. Elige «Es una prioridad para mí» en alguna área para ver el puntaje y una ruta recomendada. Si eliges «No por ahora» en todas, puedes explorar el catálogo.
-3. Para probar el acceso institucional, usa un código vigente en **Membresía**. Se abrirá el catálogo, donde los recursos de la institución llevan la etiqueta **Institucional** si están publicados y la licencia está vigente.
+3. Para probar el acceso institucional, usa un código vigente en **Membresía**. Se abrirá el panel institucional con las rutas del diagnóstico y los recursos publicados de la institución. Si tienes varias membresías vigentes, puedes elegir la institución en el panel.
 4. En **Mi perfil y resultados**, puedes editar tu nombre o seudónimo y consultar tu último diagnóstico guardado. Puedes cerrar sesión desde esa pantalla.
 
 ## Estructura MVC
@@ -30,3 +30,5 @@ El ingreso, el registro, la sesión y Supabase quedan en la raíz de esas carpet
 Las consultas autenticadas usan el token de la cuenta para que Supabase aplique
 sus políticas de seguridad por fila. El flujo requiere el esquema y las
 migraciones de SafeRise en el proyecto Supabase configurado.
+El panel institucional requiere una membresía no revocada y una institución
+habilitada cuya licencia esté vigente. Las notificaciones aún no están implementadas.

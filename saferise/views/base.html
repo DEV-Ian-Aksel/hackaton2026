@@ -16,6 +16,7 @@
   {% set authenticating = current in ('web.login', 'web.register') %}
   <a class="skip" href="#contenido">Ir al contenido</a>
   <header class="site-header">
+    {% block header %}
     <div class="shell topbar">
       <a class="brand" href="{{ url_for('web.landing') }}">
         <img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="40" height="40" alt="">
@@ -47,6 +48,7 @@
       </nav>
       {% endif %}
     </div>
+    {% endblock %}
   </header>
   <main id="contenido" class="shell" tabindex="-1">
     {% for message in get_flashed_messages() %}

@@ -368,3 +368,328 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
   .landing .support-links { grid-template-columns: minmax(0, 1fr); }
   .landing-services .panel { min-height: 0; }
 }
+
+/* Usuario Organización Styles */
+.org-topbar .brand { font-size: 1.05rem; }
+.org-topbar .brand small { font-size: .62rem; }
+.org-topbar nav a { font-size: .8rem; }
+.org-notifications, .org-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 50%;
+}
+.org-notifications {
+  border: 1px solid var(--line);
+  color: var(--purple);
+  background: #fff8fa;
+  cursor: not-allowed;
+}
+.org-avatar { background: #fae3ec; color: #824867; font-size: .72rem; font-weight: 700; text-decoration: none; }
+.org-logout { background: transparent; border-color: #b69ac5; color: var(--purple); }
+.org-logout:hover { background: #f4ebf3; }
+.org-topbar .header-actions form { margin: 0; }
+.org-topbar .header-actions { gap: .45rem; }
+.org-topbar .brand { white-space: normal; }
+.org-institution-selector { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.org-institution-selector label { font-weight: 650; }
+.org-institution-selector select { width: auto; max-width: 100%; }
+.org-welcome-actions { margin-top: 1rem; }
+@media (max-width: 470px) {
+  .org-topbar nav:has(> a:nth-child(4)) { display: flex; }
+  .org-topbar .header-actions { flex-wrap: wrap; }
+}
+
+.member-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .6rem .8rem;
+  margin-bottom: .8rem;
+  background: #f9eff2;
+  border-radius: .75rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--purple-dark);
+}
+
+.counters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .8rem;
+  margin-bottom: .8rem;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: 1rem .8rem;
+  border-radius: 1rem;
+  background: #fff9fb;
+  border: 1px solid var(--line);
+  text-align: center;
+  min-height: 11rem;
+  color: var(--ink);
+}
+
+.counter .icon {
+  color: var(--purple);
+  font-size: 1.8rem;
+  margin-bottom: .2rem;
+}
+
+.counter strong {
+  display: block;
+  color: var(--purple);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  font-weight: 750;
+}
+
+.counter small {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.counter p {
+  font-size: .75rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.diagnosis-section {
+  margin-bottom: .8rem;
+}
+
+.diagnosis-items {
+  display: grid;
+  gap: .8rem;
+  margin-bottom: 1.2rem;
+}
+
+.diagnosis-item {
+  padding: .8rem;
+  background: #f9eff2;
+  border-radius: .75rem;
+  border-left: 3px solid var(--purple);
+}
+
+.diagnosis-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .4rem;
+}
+
+.diagnosis-header strong {
+  font-size: .95rem;
+  color: var(--ink);
+}
+
+.diagnosis-score {
+  display: inline-block;
+  padding: .2rem .5rem;
+  background: #eee4f5;
+  border-radius: .5rem;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--purple-dark);
+  white-space: nowrap;
+}
+
+.diagnosis-actions {
+  display: flex;
+  gap: .65rem;
+  flex-wrap: wrap;
+}
+
+.diagnosis-actions .button {
+  flex: 1;
+  min-width: 11rem;
+}
+
+.recommended-routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  margin-top: 1rem;
+}
+
+.recommended-route-card {
+  display: flex;
+  flex-direction: column;
+  padding: .95rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  gap: .6rem;
+  min-height: 15rem;
+}
+
+.recommended-route-card .route-category {
+  display: flex;
+  gap: .3rem;
+  flex-wrap: wrap;
+}
+
+.recommended-route-card h3 {
+  margin: .2rem 0;
+  font-size: .95rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.recommended-route-card p {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.recommended-route-card .route-meta {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  margin-top: auto;
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.recommended-route-card .route-meta .icon {
+  color: var(--purple);
+}
+
+.recommended-route-card .full {
+  width: 100%;
+  justify-content: center;
+}
+
+.resources-section {
+  margin-top: .8rem;
+}
+
+.resources-list {
+  display: grid;
+  gap: .8rem;
+}
+
+.resource-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .75rem;
+  background: #f9eff2;
+  border-radius: .75rem;
+  border-left: 3px solid var(--lilac);
+}
+
+.resource-item h4 {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.resource-item a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #eee4f5;
+  color: var(--purple-dark);
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+  text-decoration: none;
+}
+
+.resource-item a:hover {
+  background: #e4d4ed;
+  color: #483451;
+}
+
+.resource-item .icon {
+  font-size: 0.95rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1050px) {
+  .counters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recommended-routes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .counters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recommended-routes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diagnosis-actions .button {
+    min-width: auto;
+    flex: 1 1 10rem;
+  }
+
+  .member-breadcrumb {
+    font-size: .78rem;
+    padding: .5rem .6rem;
+  }
+}
+
+@media (max-width: 470px) {
+  .counters-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .counter {
+    min-height: 9rem;
+  }
+
+  .counter strong {
+    font-size: 1.5rem;
+  }
+
+  .counter small {
+    font-size: .75rem;
+  }
+
+  .diagnosis-actions {
+    flex-direction: column;
+  }
+
+  .diagnosis-actions .button {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .recommended-route-card {
+    min-height: 12rem;
+  }
+
+  .resource-item {
+    flex-wrap: wrap;
+  }
+
+  .resource-item a {
+    order: -1;
+    align-self: flex-start;
+    margin-top: .2rem;
+  }
+}
