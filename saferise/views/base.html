@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=styles_version) }}">
   <script defer src="{{ url_for('static', filename='interface.js') }}"></script>
   <title>{% block title %}SafeRise · Tulancingo{% endblock %}</title>
@@ -17,7 +18,7 @@
   <header class="site-header">
     <div class="shell topbar">
       <a class="brand" href="{{ url_for('web.landing') }}">
-        <span class="brand-icon">{{ icon('shield') }}</span>
+        <img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="40" height="40" alt="">
         <span>SafeRise<small>Tulancingo Seguro</small></span>
       </a>
       {% if signed_in and not authenticating %}
@@ -56,7 +57,7 @@
   </main>
   <footer class="site-footer">
     <div class="shell footer-row">
-      <strong>{{ icon('shield') }} SafeRise Tulancingo</strong>
+      <strong><img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="20" height="20" alt=""> SafeRise Tulancingo</strong>
       <span>Emergencias <a href="tel:911">911</a></span>
       <a href="{{ url_for('web.help_page') }}">Orientación y apoyo</a>
     </div>

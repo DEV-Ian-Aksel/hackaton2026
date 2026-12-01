@@ -38,8 +38,8 @@ kbd { border-radius: .35rem; padding: .12rem .35rem; background: #f0e6eb; font-s
 .topbar { min-height: 62px; display: flex; gap: .8rem; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; align-items: center; gap: .68rem; text-decoration: none; line-height: 1; font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
 .brand small { display: block; color: #875472; font-weight: 600; font-size: .7rem; letter-spacing: .015em; margin-top: .25rem; }
-.brand-icon, .feature-icon, .avatar { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #eee4ef; color: var(--purple-dark); flex: none; }
-.brand-icon .icon { width: 1.28rem; height: 1.28rem; }
+.feature-icon, .avatar { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #eee4ef; color: var(--purple-dark); flex: none; }
+.brand-logo { object-fit: contain; flex: none; vertical-align: middle; }
 .topbar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem; background: #f7ecef; border-radius: 1.5rem; padding: .23rem; }
 .topbar nav a { padding: .48rem .8rem; border-radius: 1.25rem; font-size: .86rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .topbar nav a:hover, .topbar nav [aria-current="page"] { background: #e4d4ed; color: #483453; }
@@ -231,7 +231,6 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
 .auth-page .topbar { min-height: 3.65rem; }
 .auth-page .footer-row { padding-block: .45rem; }
 .registration-page .topbar { min-height: 3.35rem; }
-.registration-page .brand-icon { width: 2.1rem; height: 2.1rem; }
 
 .auth-composition {
   display: grid;
@@ -262,7 +261,6 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
 .auth-benefits .feature-list li { border: 0; padding-block: .27rem; line-height: 1.25; font-size: .87rem; }
 .auth-benefits .feature-icon { width: 1.58rem; height: 1.58rem; }
 .auth-benefits .community-link { background: #f6eaee; border-top: 1px solid #ecdae3; padding: .55rem; border-radius: .85rem; }
-.auth-benefits .community-link .feature-icon { background: #386561; color: #fff; width: 1.8rem; height: 1.8rem; }
 .auth-benefits .community-link small { display: block; color: var(--muted); font-weight: 400; }
 .registration-page .auth-benefits { padding: .7rem; }
 .registration-page .auth-benefits h3 { font-size: .94rem; margin-bottom: .35rem; }
