@@ -11,7 +11,7 @@ def questionnaire(token):
         token=token,
         params={
             "select": (
-                "id,title,questions(id,position,question_text,is_required,category:diagnosis_categories(name),"
+                "id,title,description,questions(id,position,question_text,is_required,category:diagnosis_categories(name),"
                 "question_options(id,position,option_text))"
             ),
             "is_active": "eq.true",
@@ -46,6 +46,8 @@ def assigned_routes(token, diagnosis_id):
         params={
             "select": f"route:routes({ROUTE_FIELDS})",
             "diagnosis_id": f"eq.{diagnosis_id}",
+            "route.published": "eq.true",
+            "route.resources.published": "eq.true",
             "order": "route_id",
         },
     )
@@ -54,7 +56,7 @@ def assigned_routes(token, diagnosis_id):
 
 def diagnosis(token, user_id, diagnosis_id=None):
     params = {
-        "select": "id,generated_at,diagnosis_results(score,priority,category:diagnosis_categories(name))",
+        "select": "id,generated_at,engine_version,diagnosis_results(score,priority,category:diagnosis_categories(name))",
         "user_id": f"eq.{user_id}",
         "order": "generated_at.desc,id.desc",
         "limit": 1,
@@ -70,7 +72,7 @@ def catalog(token):
         "GET",
         "rest/v1/routes",
         token=token,
-        params={"select": ROUTE_FIELDS, "published": "eq.true", "order": "title,id"},
+        params={"select": ROUTE_FIELDS, "published": "eq.true", "resources.published": "eq.true", "order": "title,id"},
     )
 
 

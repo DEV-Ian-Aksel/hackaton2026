@@ -10,6 +10,7 @@
     <progress max="{{ form.questions|length }}" value="1" aria-label="Progreso del diagnóstico"></progress><span data-step-label aria-live="polite"></span>
   </div>
 </section>
+{% if form.description %}<p class="field-note questionnaire-note">{{ form.description }}</p>{% endif %}
 <div class="task-layout">
   <section class="panel">
       {% for question in form.questions %}

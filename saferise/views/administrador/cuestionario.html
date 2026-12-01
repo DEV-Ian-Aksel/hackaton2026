@@ -4,6 +4,9 @@
   {% for item in questionnaires %}
     <details class="admin-record"{% if item.is_active %} open{% endif %}>
       <summary><strong>{{ item.title }}</strong> · Versión {{ item.version }} <span class="pill {{ 'mint' if item.is_active else 'lilac' }}">{{ 'Activa' if item.is_active else 'Inactiva' }}</span></summary>
+      {% if item.scoring_mode == 'normalized_100' %}
+        <p class="field-note">El puntaje por área va de 0 a 100. Se sugieren rutas a partir de 25 puntos y la prioridad es alta a partir de 75.</p>
+      {% endif %}
       <ol class="admin-questions">
         {% for question in item.questions|sort(attribute='position') %}
           <li>{{ question.question_text }}

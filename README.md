@@ -5,16 +5,71 @@ profesional, emprendimiento e igualdad laboral.
 
 ## Ejecutar en local
 
-1. Crea un entorno virtual con `python -m venv .venv`. En Windows, instala las dependencias con `.venv\Scripts\python -m pip install -r requirements.txt`.
-2. Usa `.env.example` como referencia para completar tu `.env`. Configura `SUPABASE_URL` y usa la clave publicable del proyecto en `SUPABASE_KEY`. Genera `FLASK_SECRET_KEY` con `python -c "import secrets; print(secrets.token_hex(32))"`. En un despliegue HTTPS usa `SESSION_COOKIE_SECURE=1`.
-3. Ejecuta `.venv\Scripts\python -m flask --app app run --reload` y abre la dirección que imprime Flask. Si el puerto 5000 sigue sirviendo una instancia anterior, detén esa instancia desde su terminal o agrega `--port 53471` al comando para usar otro puerto. Cuando caduque la sesión, vuelve a ingresar.
+Necesitas Python 3.12 o 3.13 y acceso al proyecto Supabase de SafeRise. Desde la raíz del repositorio, en PowerShell:
 
-## Probar el recorrido
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
+```
 
-1. Crea una cuenta y confirma el correo si Supabase lo solicita. También puedes ingresar con una cuenta existente.
-2. Desde **Rutas e inicio**, abre **Diagnóstico**. Elige «Es una prioridad para mí» en alguna área para ver el puntaje y una ruta recomendada. Si eliges «No por ahora» en todas, puedes explorar el catálogo.
-3. Para probar el acceso institucional, usa un código vigente en **Membresía**. Se abrirá el panel institucional con las rutas del diagnóstico y los recursos publicados de la institución. Si tienes varias membresías vigentes, puedes elegir la institución en el panel.
-4. En **Mi perfil y resultados**, puedes editar tu nombre o seudónimo y consultar tu último diagnóstico guardado. Puedes cerrar sesión desde esa pantalla.
+En macOS o Linux usa `.venv/bin/python` y `cp .env.example .env`. Si ya tienes un `.env`, conserva el archivo y revisa sus valores.
+
+| Variable | Valor |
+| --- | --- |
+| `SUPABASE_URL` | URL que muestra **Connect** en el proyecto de Supabase. |
+| `SUPABASE_KEY` | Clave publicable del proyecto. La app usa el token de cada cuenta para aplicar permisos por fila. |
+| `FLASK_SECRET_KEY` | Cadena aleatoria generada con el comando anterior. Conserva la misma entre reinicios. |
+| `SESSION_COOKIE_SECURE` | `0` para HTTP local y `1` para un despliegue HTTPS. |
+
+Guarda las credenciales en `.env`. Usa la clave **publishable**, ya que las claves `service_role` y `secret` tienen acceso elevado. [Claves de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+
+```powershell
+.venv\Scripts\python -m flask --app app run --reload --port 5000
+```
+
+Abre `http://127.0.0.1:5000`. Si hay otro proceso en ese puerto, cambia `--port` y abre la URL que imprime Flask. [CLI de Flask](https://flask.palletsprojects.com/en/stable/cli/)
+
+### Preparar Supabase
+
+- **Proyecto existente.** Pide al equipo la URL y la clave publicable del entorno de pruebas. El proyecto necesita el esquema base de SafeRise, sus funciones de diagnóstico e invitaciones y las migraciones de este repositorio. Comprueba que tenga un cuestionario activo con preguntas y opciones, categorías y al menos una ruta publicada. [Migraciones de Supabase](https://supabase.com/docs/guides/deployment/database-migrations)
+- **Proyecto nuevo.** Las migraciones de este repositorio amplían un esquema existente. Para arrancar desde cero, pide al equipo una copia del esquema base y del contenido de prueba, incluidas las funciones de `saferise_private` y el disparador de perfiles de Auth. Restaura primero ese esquema y respeta el historial de migraciones de la copia. [Respaldo y restauración con Supabase CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+- **Registro por correo.** Si está activada la confirmación de correo, el enlace usa el **Site URL** configurado en Auth. Para entregar correos a usuarias ajenas al equipo de Supabase, configura un SMTP propio. Para una prueba con cuentas ya confirmadas, este paso se puede omitir. [URLs de Auth](https://supabase.com/docs/guides/auth/redirect-urls) · [SMTP personalizado](https://supabase.com/docs/guides/auth/auth-smtp)
+- **Primer administrador general.** La cuenta debe existir en **Authentication → Users**. El responsable del proyecto agrega a `public.user_roles` una fila con el UUID exacto de esa cuenta en `user_id` y `admin` en `role`. Los accesos institucionales posteriores se asignan desde SafeRise. [Usuarios de Supabase Auth](https://supabase.com/docs/guides/auth/users)
+
+## Probar los cuatro roles
+
+Para grabar el flujo completo, sigue el [guion de video paso a paso](docs/guion-video-flujo-completo.md).
+
+| Rol y entrada | Recorrido |
+| --- | --- |
+| Administrador general · `/administrador/ingresar` | Crea una institución y fija cupo y vigencia. Abre la institución para asignar el correo de una cuenta existente. Gestiona rutas y recursos, consulta o activa un cuestionario existente y verifica los cambios en **Auditoría**. Un Punto Violeta publicado aparece en `/apoyo`. |
+| Administrador de organización · `/administrador-organizacion/ingresar` | Entra con la cuenta asignada. Genera un código dentro de la vigencia de la licencia y cópialo antes de salir de la pantalla. Propón un recurso y edita su borrador. El administrador general puede publicarlo. Prueba revocar un segundo código sin canjear y revocar un acceso existente. |
+| Usuaria normal · `/ingresar` o `/registro` | Completa el diagnóstico. Revisa resultados e historial, busca en el catálogo, guarda y quita recursos, marca y desmarca rutas, edita el perfil y cambia la contraseña. |
+| Usuaria de organización · `/membresia` y `/usuario-organizacion/` | Con la cuenta normal, canjea el código vigente. Confirma que abra la organización correcta y que muestre solo sus recursos publicados. Si tienes varias membresías, cambia de institución con el selector. Comprueba que el acceso revocado o vencido desaparezca. |
+
+Usa cuentas distintas para cada prueba de acceso y datos ficticios. Las horas de las licencias y de las invitaciones se capturan en UTC.
+
+### Puntaje del diagnóstico
+
+La versión 2 tiene 12 preguntas, tres por área. Las respuestas valen 0, 1 o 2. SafeRise multiplica por 50 el promedio del área y redondea a un entero sobre 100.
+
+| Puntaje | Prioridad | Resultado |
+| --- | --- | --- |
+| 0 a 24 | Baja | El área queda en el perfil y sus recursos siguen disponibles en el catálogo. |
+| 25 a 74 | Media | SafeRise recomienda las rutas publicadas del área. |
+| 75 a 100 | Alta | SafeRise recomienda las rutas publicadas del área. |
+
+El puntaje refleja el interés que la usuaria expresó en recibir orientación. Los diagnósticos de la primera versión conservan su escala original.
+
+### Pruebas automatizadas
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+Las pruebas de Flask simulan las respuestas de Supabase. Para verificar los permisos y funciones reales, ejecuta [tests/database_flows.sql](tests/database_flows.sql) en el SQL Editor de Supabase con la cuenta responsable del proyecto. Usa el entorno de pruebas. El script crea cuatro identidades temporales y revierte las filas al finalizar. [SQL Editor de Supabase](https://supabase.com/docs/guides/database/overview)
 
 ## Estructura MVC
 
@@ -30,5 +85,4 @@ El ingreso, el registro, la sesión y Supabase quedan en la raíz de esas carpet
 Las consultas autenticadas usan el token de la cuenta para que Supabase aplique
 sus políticas de seguridad por fila. El flujo requiere el esquema y las
 migraciones de SafeRise en el proyecto Supabase configurado.
-El panel institucional requiere una membresía no revocada y una institución
-habilitada cuya licencia esté vigente. Las notificaciones aún no están implementadas.
+El panel institucional requiere una membresía no revocada y una licencia habilitada y vigente. En **Avisos** aparecen recordatorios dentro del panel sobre el vencimiento y el diagnóstico pendiente.

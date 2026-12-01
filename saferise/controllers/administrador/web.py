@@ -82,7 +82,7 @@ def section(page):
     elif page == "cuestionario":
         context["questionnaires"] = dashboard.rows(
             token, "questionnaires",
-            "id,title,version,is_active,questions(id,position,question_text,question_options(position,option_text,score))",
+            "id,title,version,is_active,scoring_mode,questions(id,position,question_text,question_options(position,option_text,score))",
             order="is_active.desc,version.desc,id.desc",
         )
     else:

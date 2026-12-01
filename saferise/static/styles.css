@@ -362,6 +362,7 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
 .landing .support-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .task-layout { max-width: 46rem; }
 .task-layout form + p { margin-top: 1rem; }
+.questionnaire-note { margin-bottom: .8rem; }
 .library-action { flex: none; }
 .library-action .button { min-height: 2rem; padding: .28rem .65rem; }
 .route-progress { padding-top: .65rem; }
@@ -459,7 +460,16 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
   border: 1px solid var(--line);
   color: var(--purple);
   background: #fff8fa;
-  cursor: not-allowed;
+  cursor: pointer;
+  list-style: none;
+}
+.org-notifications::-webkit-details-marker { display: none; }
+.org-notices { position: relative; }
+.org-notices-content { position: absolute; top: calc(100% + .35rem); right: 0; width: min(16rem, 68vw); z-index: 2; }
+@media (max-width: 480px) {
+  .org-topbar { position: relative; }
+  .org-notices { position: static; }
+  .org-notices-content { left: 0; width: auto; }
 }
 .org-avatar { background: #fae3ec; color: #824867; font-size: .72rem; font-weight: 700; text-decoration: none; }
 .org-logout { background: transparent; border-color: #b69ac5; color: var(--purple); }

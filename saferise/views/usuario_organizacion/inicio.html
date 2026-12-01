@@ -17,7 +17,16 @@
   </nav>
   <div class="header-actions">
     <a class="sos" href="{{ url_for('web.help_page') }}">{{ icon('phone') }} SOS</a>
-    <button class="org-notifications" type="button" disabled aria-label="Notificaciones no disponibles" title="Notificaciones no disponibles">{{ icon('bell') }}</button>
+    <details class="org-notices">
+      <summary class="org-notifications" aria-label="Avisos de la organización">{{ icon('bell') }}</summary>
+      <div class="panel org-notices-content">
+        <h2>Avisos</h2>
+        {% if license_days <= 30 %}<p>Tu licencia vence el {{ license_expires }}.</p>{% endif %}
+        {% if not diagnosis %}<p><a href="{{ url_for('web.questionnaire') }}">Completa tu diagnóstico</a> para ver tus rutas.</p>{% endif %}
+        {% if license_days > 30 and diagnosis %}<p class="muted">Estás al día.</p>{% endif %}
+        <a href="{{ url_for('web.redeem') }}">Ver mis membresías</a>
+      </div>
+    </details>
     <a class="org-avatar" href="{{ url_for('web.profile') }}" aria-label="Mi perfil">
       {% if profile and profile.full_name %}{{ (profile.full_name.split()|map('first')|join)[:2]|upper }}{% else %}{{ icon('user') }}{% endif %}
     </a>
@@ -95,7 +104,7 @@
         <div class="diagnosis-item">
           <div class="diagnosis-header">
             <strong>{{ result.category.name if result.category else 'Área' }}</strong>
-            <span class="diagnosis-score">{{ result.score }} {{ 'punto' if result.score == 1 else 'puntos' }} · {{ priorities.get(result.priority, result.priority) }}</span>
+            <span class="diagnosis-score">{{ result.score }}{{ '/100' if diagnosis.engine_version == 'saferise-v2' else (' punto' if result.score == 1 else ' puntos') }} · {{ priorities.get(result.priority, result.priority) }}</span>
           </div>
         </div>
         {% else %}

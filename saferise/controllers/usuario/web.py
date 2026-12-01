@@ -121,7 +121,7 @@ def questionnaire():
         return redirect(url_for(LOGIN_ENDPOINT))
 
     form = onboarding.questionnaire(token)
-    if not form:
+    if not form or not form["questions"]:
         return render_template("status.html", message="El cuestionario no está disponible."), 404
 
     selected = {}
@@ -143,6 +143,9 @@ def questionnaire():
 
         if invalid:
             message = "Selecciona una opción válida para cada pregunta obligatoria."
+            return render_template("usuario/questionnaire.html", form=form, selected=selected, error=message), 400
+        if not selected:
+            message = "Selecciona al menos una opción para generar tu diagnóstico."
             return render_template("usuario/questionnaire.html", form=form, selected=selected, error=message), 400
 
         diagnosis_id = onboarding.submit(token, form["id"], list(selected.values()))
@@ -328,14 +331,14 @@ def redeem():
     if not code or len(code) > 256:
         return render_memberships(token, "Escribe un código institucional válido."), 400
     try:
-        memberships.redeem(token, code)
+        institution_id = memberships.redeem(token, code)
     except SupabaseError as error:
         if error.status in (400, 403, 409):
             message = "No se pudo activar la membresía. Verifica el código con tu institución."
             return render_memberships(token, message), error.status
         raise
     flash("Membresía activada. Ya puedes consultar los recursos disponibles.")
-    return redirect(url_for("usuario_organizacion.inicio"), code=303)
+    return redirect(url_for("usuario_organizacion.inicio", institucion=institution_id), code=303)
 
 
 def render_memberships(token, error=None):
