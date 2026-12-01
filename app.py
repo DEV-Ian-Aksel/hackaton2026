@@ -1,9 +1,9 @@
 import os
- 
+
 from flask import Flask
 from dotenv import load_dotenv
 
- 
+
 
 from saferise.controllers.administrador.web import administrador
 from saferise.controllers.administrador_organizacion.web import administrador_organizacion
