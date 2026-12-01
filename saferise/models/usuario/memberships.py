@@ -52,7 +52,7 @@ def current(token, user_id):
     memberships = request(
         "GET", "rest/v1/institution_memberships", token=token,
         params={
-            "select": "institution:institutions(name,enabled,valid_from,valid_until)",
+            "select": "institution:institutions(id,name,enabled,valid_from,valid_until)",
             "user_id": f"eq.{user_id}",
             "revoked_at": "is.null",
             "order": "joined_at.desc",

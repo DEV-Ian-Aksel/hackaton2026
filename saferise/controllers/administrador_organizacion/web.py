@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from math import ceil
 from secrets import token_urlsafe
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -16,6 +17,13 @@ LOGIN = "administrador_organizacion.login"
 HOME = "administrador_organizacion.inicio"
 LOGIN_TEMPLATE = "administrador_organizacion/login.html"
 NO_ASSIGNMENT = "Tu cuenta aún no administra ninguna organización. Pide a la administración de SafeRise que te asigne una."
+SECTIONS = {
+    "resumen": ("Resumen", "map"),
+    "invitaciones": ("Invitaciones", "lock"),
+    "accesos": ("Accesos de miembros", "user"),
+    "recursos": ("Recursos institucionales", "work"),
+    "licencia": ("Licencia", "shield"),
+}
 
 
 @administrador_organizacion.before_request
@@ -34,10 +42,14 @@ def require_institution_admin():
         raise
     if not g.institutions:
         return render_template("status.html", message=NO_ASSIGNMENT), 403
-    requested = request.args.get("organizacion", g.institutions[0]["id"])
-    g.institution = next((item for item in g.institutions if item["id"] == requested), None)
-    if g.institution is None:
+    requested = request.args.get("organizacion")
+    selected = requested or session.get("admin_institution")
+    institution = next((item for item in g.institutions if item["id"] == selected), None)
+    if requested is not None and institution is None:
         abort(403)
+    g.institution = institution or g.institutions[0]
+    if session.get("admin_institution") != g.institution["id"]:
+        session["admin_institution"] = g.institution["id"]
     return None
 
 
@@ -57,29 +69,54 @@ def login():
         raise
     if not dashboard.institutions(data["access_token"], data["user"]["id"]):
         return render_template(LOGIN_TEMPLATE, email=email, error=NO_ASSIGNMENT), 403
-    start_session(data)
+    start_session(data, area=administrador_organizacion.name)
     return redirect(url_for(HOME), code=303)
 
 
 def dashboard_redirect(section, message):
     flash(message)
-    return redirect(url_for(HOME, organizacion=g.institution["id"], _anchor=section), code=303)
+    return redirect(url_for(HOME, organizacion=g.institution["id"], seccion=section), code=303)
+
+
+def license_status(institution, start, end, now):
+    if not institution["enabled"]:
+        return "Deshabilitada"
+    if now < start:
+        return "Próxima"
+    if now >= end:
+        return "Vencida"
+    return "Vigente"
 
 
 @administrador_organizacion.get("/")
 def inicio():
+    section = request.args.get("seccion", "resumen")
+    if section not in SECTIONS:
+        abort(404)
     institution = g.institution
-    stats, accesses, resources = dashboard.overview(g.token, institution["id"])
     now = datetime.now(timezone.utc)
     start = datetime.fromisoformat(institution["valid_from"])
     end = datetime.fromisoformat(institution["valid_until"])
+    status = license_status(institution, start, end, now)
+    active = status == "Vigente"
+    institution_id = institution["id"]
+    context = {}
+    if section in ("resumen", "invitaciones", "licencia"):
+        context["stats"] = dashboard.license_stats(g.token, institution_id)
+    if section in ("resumen", "recursos"):
+        context["resources"] = dashboard.institutional_resources(g.token, institution_id)
+    if section == "recursos":
+        context["routes"] = dashboard.published_routes(g.token)
+    if section == "accesos":
+        context["accesses"] = dashboard.member_accesses(g.token, institution_id)
     return render_template(
-        "administrador_organizacion/inicio.html", institution=institution, stats=stats,
-        accesses=accesses, resources=resources, kinds=dashboard.RESOURCE_KINDS,
-        routes=dashboard.published_routes(g.token), days_left=max(0, (end.date() - now.date()).days),
-        license_active=institution["enabled"] and start <= now < end,
-        invitation_available=institution["enabled"] and now < end and stats["seat_limit"] > 0,
+        "administrador_organizacion/inicio.html", institution=institution, kinds=dashboard.RESOURCE_KINDS,
+        section=section, sections=SECTIONS, days_left=ceil((end - now).total_seconds() / 86400) if active else 0,
+        license_active=active, license_state=status,
+        license_start=start.astimezone(timezone.utc).strftime("%d/%m/%Y"),
+        license_end=end.astimezone(timezone.utc).strftime("%d/%m/%Y"),
         invitation_deadline=end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M"),
+        **context,
     )
 
 
@@ -98,10 +135,16 @@ def mutate(rpc, section, success, **values):
 
 @administrador_organizacion.post("/invitaciones")
 def create_invitation():
+    institution = g.institution
+    now = datetime.now(timezone.utc)
+    start = datetime.fromisoformat(institution["valid_from"])
+    end = datetime.fromisoformat(institution["valid_until"])
+    if license_status(institution, start, end, now) != "Vigente":
+        return dashboard_redirect("invitaciones", "Necesitas una licencia vigente para crear invitaciones.")
     try:
         expires = datetime.strptime(request.form.get("expires_at", ""), "%Y-%m-%dT%H:%M").replace(tzinfo=timezone.utc)
         uses = int(request.form.get("uses", ""))
-        if not datetime.now(timezone.utc) < expires <= datetime.fromisoformat(g.institution["valid_until"]) or not 1 <= uses <= g.institution["seat_limit"]:
+        if not now < expires <= end or not 1 <= uses <= institution["seat_limit"]:
             raise ValueError
     except ValueError:
         return dashboard_redirect("invitaciones", "Selecciona un vencimiento dentro de la licencia y un número de usos dentro del cupo.")

@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from app import create_app
 from saferise.models.supabase import SupabaseError
+from saferise.models.usuario import onboarding
 
 
 ADMIN = "/administrador"
@@ -17,6 +18,20 @@ MEMBERSHIP = "d20cccf0-3680-4262-b689-25ecb208528c"
 GLOBAL_MODEL = "saferise.models.administrador.dashboard"
 ORG_MODEL = "saferise.models.administrador_organizacion.dashboard"
 USER_MODEL = "saferise.models.usuario"
+
+
+class RecommendationOrdering(TestCase):
+    def test_assigned_routes_appear_in_descending_score_order(self):
+        first = {"id": 10, "category_id": 1}
+        second = {"id": 11, "category_id": 2}
+        third = {"id": 12, "category_id": 1}
+        diagnosis = {"id": 8, "diagnosis_results": [
+            {"category_id": 1, "score": 50}, {"category_id": 2, "score": 83},
+        ]}
+        with patch(f"{USER_MODEL}.onboarding.request", return_value=[
+            {"route": first}, {"route": None}, {"route": second}, {"route": third},
+        ]):
+            self.assertEqual(onboarding.assigned_routes("test-token", diagnosis), [second, first, third])
 
 
 class RoleFlows(TestCase):
@@ -116,6 +131,8 @@ class RoleFlows(TestCase):
     def test_regular_user_diagnosis_catalog_list_and_profile(self):
         self.login()
         self.assert_pages("/inicio", "/cuestionario", "/rutas/8", "/catalogo", "/mi-lista", "/perfil", "/perfil/contrasena", "/membresia")
+        self.assertIn(b'class="brand" href="/inicio"', self.client.get("/perfil").data)
+        self.assertIn(b'href="/mi-lista" aria-current="page"', self.client.get("/mi-lista").data)
         self.assertEqual(self.post("/cuestionario", questionnaire_id=2, question_4=5).status_code, 409)
         self.assertEqual(self.post("/cuestionario", questionnaire_id=3, question_4=99).status_code, 400)
         self.assertEqual(self.post("/cuestionario", questionnaire_id=3, question_4=5).location, "/rutas/8")
@@ -162,11 +179,16 @@ class RoleFlows(TestCase):
         self.assertIn("Tu licencia vence", page)
         self.assertIn("Ver mis membresías", page)
         self.assertIn("/mi-lista", page)
+        self.assertIn(f'class="brand" href="{ORG_USER}"'.encode(), self.client.get("/perfil").data)
+        self.assertIn("Organización B", self.client.get(ORG_USER).get_data(as_text=True))
         self.assertEqual(self.client.get(ORG_USER + "?institucion=una-ajena").status_code, 404)
         self.assertEqual(self.client.get(ADMIN + "/").status_code, 403)
         self.assertEqual(self.client.get(ORG_ADMIN + "/").status_code, 403)
+        self.active.return_value = [{"institution_id": PRIMARY, "institution": self.institution}]
+        self.assertIn("Organización A", self.client.get(ORG_USER).get_data(as_text=True))
         self.active.return_value = []
         self.assertEqual(self.client.get(response.location).location, "/membresia")
+        self.assertIn(b'class="brand" href="/inicio"', self.client.get("/perfil").data)
 
     def test_results_display_the_scale_of_each_diagnosis(self):
         self.login()
@@ -187,17 +209,29 @@ class RoleFlows(TestCase):
         self.assertEqual(self.login("user", ORG_ADMIN + "/ingresar").status_code, 403)
         self.assertEqual(self.login("manager", ORG_ADMIN + "/ingresar").location, ORG_ADMIN + "/")
         draft = {**self.resource, "published": False, "routes": {"title": "Empleo"}}
-        self.mock(f"{ORG_MODEL}.overview", return_value=(
-            {"active_accesses": 1, "registrations": 1, "seat_limit": 10},
-            [{"membership_id": MEMBERSHIP, "joined_at": self.institution["valid_from"], "revoked_at": None}],
-            [draft],
-        ))
+        self.mock(f"{ORG_MODEL}.license_stats", return_value={"active_accesses": 1, "registrations": 1, "seat_limit": 10})
+        self.mock(f"{ORG_MODEL}.member_accesses", return_value=[
+            {"membership_id": MEMBERSHIP, "joined_at": self.institution["valid_from"], "revoked_at": None},
+        ])
+        self.mock(f"{ORG_MODEL}.institutional_resources", return_value=[draft])
         self.mock(f"{ORG_MODEL}.published_routes", return_value=[self.route])
         self.mock(f"{ORG_MODEL}.draft_resource", return_value=draft)
         propose = self.mock(f"{ORG_MODEL}.propose_resource")
         update = self.mock(f"{ORG_MODEL}.update_draft", return_value=[draft])
         rpc = self.mock(f"{ORG_MODEL}.institution_rpc", side_effect=["demo-code", None, None])
         self.assert_pages(ORG_ADMIN + "/", ORG_ADMIN + "/recursos/9/editar")
+        self.assertEqual(self.client.get("/").location, ORG_ADMIN + "/")
+        for section, expected in (
+            ("invitaciones", b"Generar c"), ("accesos", MEMBERSHIP[:8].encode()),
+            ("recursos", b"Editar borrador"), ("licencia", b"Vigencia y cupo"),
+        ):
+            with self.subTest(section=section):
+                page = self.client.get(ORG_ADMIN + f"/?seccion={section}")
+                self.assertEqual(page.status_code, 200)
+                self.assertIn(expected, page.data)
+                self.assertIn(f'class="brand" href="{ORG_ADMIN}/?organizacion={PRIMARY}"'.encode(), page.data)
+                self.assertIn(f"seccion={section}\" aria-current=\"page\"".encode(), page.data)
+        self.assertEqual(self.client.get(ORG_ADMIN + "/?seccion=no-existe").status_code, 404)
         self.assertEqual(self.client.get(ORG_ADMIN + f"/?organizacion={SECONDARY}").status_code, 403)
         self.assertEqual(self.post(ORG_ADMIN + f"/invitaciones?organizacion={SECONDARY}", uses=2, expires_at=self.expiry).status_code, 403)
         self.assertEqual(self.post(ORG_ADMIN + "/invitaciones", uses=0, expires_at=self.expiry).status_code, 303)
@@ -206,8 +240,8 @@ class RoleFlows(TestCase):
         self.assertIn(b"demo-code", issued.data)
         self.assertEqual(issued.headers["Cache-Control"], "no-store")
         self.assertNotIn("demo-code", issued.headers["Set-Cookie"])
-        self.assertEqual(self.post(ORG_ADMIN + "/invitaciones/revocar", code="demo-code").status_code, 303)
-        self.assertEqual(self.post(ORG_ADMIN + f"/accesos/{MEMBERSHIP}/revocar").status_code, 303)
+        self.assertIn("seccion=invitaciones", self.post(ORG_ADMIN + "/invitaciones/revocar", code="demo-code").location)
+        self.assertIn("seccion=accesos", self.post(ORG_ADMIN + f"/accesos/{MEMBERSHIP}/revocar").location)
         self.assertEqual([call.args[2] for call in rpc.call_args_list], [
             "create_saferise_invitation", "revoke_saferise_invitation", "revoke_saferise_membership",
         ])
@@ -217,6 +251,20 @@ class RoleFlows(TestCase):
         propose.assert_called_once()
         update.assert_called_once()
         self.assertEqual(self.client.get(ADMIN + "/").status_code, 403)
+        self.assertEqual(self.post("/salir").location, ORG_ADMIN + "/ingresar")
+
+    def test_inactive_license_explains_why_invitations_are_unavailable(self):
+        self.institution["enabled"] = False
+        self.login("manager", ORG_ADMIN + "/ingresar")
+        self.mock(f"{ORG_MODEL}.license_stats", return_value={"active_accesses": 0, "registrations": 1, "seat_limit": 10})
+        rpc = self.mock(f"{ORG_MODEL}.institution_rpc")
+        page = self.client.get(ORG_ADMIN + "/?seccion=invitaciones")
+        self.assertIn(b"deshabilitada", page.data)
+        self.assertNotIn(b'name="expires_at"', page.data)
+        response = self.post(ORG_ADMIN + "/invitaciones", uses=1, expires_at=self.expiry)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn(b"Necesitas una licencia vigente", self.client.get(response.location).data)
+        rpc.assert_not_called()
 
     def test_global_admin_manages_institutions_catalog_points_and_questionnaire(self):
         self.assertEqual(self.login("user", ADMIN + "/ingresar").status_code, 403)
@@ -232,6 +280,13 @@ class RoleFlows(TestCase):
         rpc = self.mock(f"{GLOBAL_MODEL}.rpc", side_effect=lambda token, name, **fields: stats if name == "saferise_admin_overview" else True)
         save = self.mock(f"{GLOBAL_MODEL}.save", return_value=[{"id": 1}])
         self.assert_pages(*(ADMIN + page for page in ("/", "/instituciones", "/catalogo", "/puntos", "/cuestionario", "/auditoria")))
+        self.assertIn(f'class="brand" href="{ADMIN}/"'.encode(), self.client.get(ADMIN + "/instituciones").data)
+        self.mock("saferise.models.support.violet_points", return_value=[])
+        help_page = self.client.get("/apoyo").data
+        self.assertIn(f'class="brand" href="{ADMIN}/"'.encode(), help_page)
+        self.assertNotIn(b'class="portal-nav"', help_page)
+        self.assertEqual(self.client.get("/").location, ADMIN + "/")
+        self.assertEqual(self.client.get("/ingresar").location, ADMIN + "/")
         license_fields = {"name": "Organización", "valid_from": "2026-01-01T00:00", "valid_until": "2027-01-01T00:00", "seat_limit": 10, "enabled": "on"}
         route_fields = {"title": "Empleo", "description": "Ruta", "category_id": 1, "published": "on"}
         point_fields = {"name": "Punto", "address": "Dirección", "hours": "10 a 16", "published": "on"}
@@ -249,7 +304,7 @@ class RoleFlows(TestCase):
                 self.assertEqual(self.post(ADMIN + path, **fields).status_code, 303)
         self.assertEqual(save.call_count, 9)
         rpc.assert_called_with("global-token", "saferise_admin_activate_questionnaire", p_questionnaire=3)
-        self.assertEqual(self.post("/salir").location, "/")
+        self.assertEqual(self.post("/salir").location, ADMIN + "/ingresar")
         self.assertEqual(self.client.get(ADMIN + "/").location, ADMIN + "/ingresar")
 
     def test_expired_admin_session_returns_to_its_own_login(self):

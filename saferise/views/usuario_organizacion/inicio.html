@@ -1,170 +1,54 @@
 {% extends "base.html" %}
-{% from "icons.html" import icon %}
 {% block title %}Mi organización · SafeRise{% endblock %}
-{% block header %}
-<div class="shell topbar org-topbar">
-  <a class="brand" href="{{ url_for('usuario_organizacion.inicio', institucion=selected_id) }}">
-    <img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="40" height="40" alt="">
-    <span>SafeRise<small>{{ institution.name }}</small></span>
-  </a>
-  <nav aria-label="Navegación de la organización">
-    <a href="{{ url_for('usuario_organizacion.inicio', institucion=selected_id) }}" aria-current="page">Inicio</a>
-    <a href="#rutas">Mis rutas</a>
-    <a href="#recursos-institucionales">Recursos institucionales</a>
-    <a href="{{ url_for('web.catalog') }}">Catálogo</a>
-    <a href="{{ url_for('web.my_library') }}">Mi lista</a>
-    <a href="{{ url_for('web.questionnaire') }}">Diagnóstico</a>
-  </nav>
-  <div class="header-actions">
-    <a class="sos" href="{{ url_for('web.help_page') }}">{{ icon('phone') }} SOS</a>
-    <details class="org-notices">
-      <summary class="org-notifications" aria-label="Avisos de la organización">{{ icon('bell') }}</summary>
-      <div class="panel org-notices-content">
-        <h2>Avisos</h2>
-        {% if license_days <= 30 %}<p>Tu licencia vence el {{ license_expires }}.</p>{% endif %}
-        {% if not diagnosis %}<p><a href="{{ url_for('web.questionnaire') }}">Completa tu diagnóstico</a> para ver tus rutas.</p>{% endif %}
-        {% if license_days > 30 and diagnosis %}<p class="muted">Estás al día.</p>{% endif %}
-        <a href="{{ url_for('web.redeem') }}">Ver mis membresías</a>
-      </div>
-    </details>
-    <a class="org-avatar" href="{{ url_for('web.profile') }}" aria-label="Mi perfil">
-      {% if profile and profile.full_name %}{{ (profile.full_name.split()|map('first')|join)[:2]|upper }}{% else %}{{ icon('user') }}{% endif %}
-    </a>
-    <form method="post" action="{{ url_for('web.logout') }}">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-      <button type="submit" class="button org-logout">{{ icon('exit') }} Cerrar sesión</button>
-    </form>
-  </div>
-</div>
-{% endblock %}
 {% block content %}
-<div class="split dashboard">
-  <div class="stack">
-    <div class="member-breadcrumb">
-      {{ icon('organization') }}
-      <small>Miembro: {{ institution.name }}</small>
-    </div>
-    {% if institutions|length > 1 %}
-    <form class="org-institution-selector" method="get" action="{{ url_for('usuario_organizacion.inicio') }}">
+<section class="panel welcome member-heading">
+  <div>
+    <p>{{ institution.name }}</p>
+    <h1>{{ 'Hola, ' ~ profile.full_name if profile and profile.full_name else 'Mi organización' }}</h1>
+  </div>
+  {% if institutions|length > 1 %}
+    <form class="org-switch actions" method="get" action="{{ url_for('usuario_organizacion.inicio') }}">
       <label for="institucion">Institución</label>
       <select id="institucion" name="institucion">
         {% for membership in institutions %}
         <option value="{{ membership.institution_id }}"{% if membership.institution_id == selected_id %} selected{% endif %}>{{ membership.institution.name }}</option>
         {% endfor %}
       </select>
-      <button class="button secondary" type="submit">Cambiar institución</button>
+      <button class="button secondary" type="submit">Cambiar</button>
     </form>
+  {% endif %}
+</section>
+<div class="split dashboard">
+  <div class="stack">
+    {% include "usuario/dashboard_routes.html" %}
+    {% if diagnosis %}
+    <details class="panel member-details">
+      <summary>Mi diagnóstico más reciente{% if diagnosis_date %} <small class="muted">· {{ diagnosis_date }}</small>{% endif %}</summary>
+      {% include "usuario/priorities.html" %}
+      <a href="{{ url_for('web.results', diagnosis_id=diagnosis.id) }}">Ver resultado completo {{ icon('arrow') }}</a>
+    </details>
     {% endif %}
-
-    <section class="panel welcome">
-      <div>
-        <h1>{{ 'Hola, ' ~ profile.full_name if profile and profile.full_name else 'Bienvenida a SafeRise' }}</h1>
-        <p>Tu institución te da acceso a recursos exclusivos además del catálogo público. Licencia vigente hasta el {{ license_expires }}.</p>
-        <div class="actions org-welcome-actions">
-          <a class="button primary" href="#rutas">Ver mis rutas</a>
-          <a class="button secondary" href="{{ url_for('web.catalog') }}">Explorar catálogo {{ icon('arrow') }}</a>
-        </div>
-      </div>
-    </section>
-
-    <div class="counters-grid">
-      <div class="counter">
-        {{ icon('chart') }}
-        <strong>{{ diagnosis.diagnosis_results|selectattr('priority', 'equalto', 'high')|list|length if diagnosis else 0 }}</strong>
-        <small>Áreas con prioridad alta</small>
-      </div>
-      <div class="counter">
-        {{ icon('routes') }}
-        <strong>{{ routes|length }}</strong>
-        <small>Rutas asignadas</small>
-      </div>
-      <div class="counter">
-        {{ icon('resources') }}
-        <strong>{{ institutional_resources|length }}</strong>
-        <small>Recursos institucionales</small>
-      </div>
-      <div class="counter">
-        {{ icon('calendar') }}
-        <strong>{{ license_days }}</strong>
-        <small>Días de licencia restantes</small>
-        <p>Vence el {{ license_expires }}</p>
-      </div>
-    </div>
-
-    <section class="panel diagnosis-section">
-      <div class="section-header">
-        <h2>Mi diagnóstico más reciente</h2>
-        {% if diagnosis_date %}<small>{{ diagnosis_date }}</small>{% endif %}
-      </div>
-      {% if diagnosis %}
-      {% set priorities = {'high': 'Alta', 'medium': 'Media', 'low': 'Baja'} %}
-      <p class="muted">Perfil de necesidades según tus respuestas al cuestionario.</p>
-      <div class="diagnosis-items">
-        {% for result in diagnosis.diagnosis_results|sort(attribute='score', reverse=true) %}
-        <div class="diagnosis-item">
-          <div class="diagnosis-header">
-            <strong>{{ result.category.name if result.category else 'Área' }}</strong>
-            <span class="diagnosis-score">{{ result.score }}{{ '/100' if diagnosis.engine_version == 'saferise-v2' else (' punto' if result.score == 1 else ' puntos') }} · {{ priorities.get(result.priority, result.priority) }}</span>
-          </div>
-        </div>
-        {% else %}
-        <p class="muted">No hay prioridades registradas para este diagnóstico.</p>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p class="muted">Aún no tienes un diagnóstico. Responde el cuestionario para descubrir tus rutas.</p>
-      {% endif %}
-      <div class="diagnosis-actions">
-        <a class="button secondary" href="{{ url_for('web.questionnaire') }}">{{ 'Responder de nuevo' if diagnosis else 'Iniciar diagnóstico' }}</a>
-        {% if diagnosis %}<a class="button secondary" href="{{ url_for('web.results', diagnosis_id=diagnosis.id) }}">Ver detalle {{ icon('arrow') }}</a>{% endif %}
-      </div>
-    </section>
-
-    <section class="panel" id="rutas">
-      <div class="section-header">
-        <h2>Mis rutas recomendadas</h2>
-        <a href="{{ url_for('web.latest_results') }}">Ver mis rutas {{ icon('arrow') }}</a>
-      </div>
-      {% if routes %}
-      <div class="recommended-routes-grid">
-        {% for route in routes %}
-        <article class="recommended-route-card">
-          {% if route.category %}<span class="pill lilac">{{ route.category.name }}</span>{% endif %}
-          <h3>{{ route.title }}</h3>
-          <p>{{ route.description }}</p>
-          <div class="route-meta">{{ icon('resources') }} <small>{{ route.resources|length }} {{ 'recurso' if route.resources|length == 1 else 'recursos' }}</small></div>
-          <a href="{{ url_for('web.results', diagnosis_id=diagnosis.id, _anchor='ruta-' ~ route.id) }}" class="button secondary full">Abrir ruta {{ icon('arrow') }}</a>
-        </article>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p class="muted">{{ 'Aún no tienes rutas asignadas. Explora el catálogo.' if diagnosis else 'Completa tu diagnóstico para obtener rutas recomendadas.' }}</p>
-      {% endif %}
-    </section>
   </div>
 
   <aside class="stack">
-    <section class="panel resources-section" id="recursos-institucionales">
-      <div class="section-header">
-        <h2>Recursos de mi institución</h2>
-        <a href="{{ url_for('web.catalog') }}">Ver catálogo {{ icon('arrow') }}</a>
-      </div>
+    <section class="panel" id="recursos-institucionales">
+      <h2>Recursos de mi institución</h2>
       {% if institutional_resources %}
-      <div class="resources-list">
-        {% for resource in institutional_resources %}
-        {% set link = resource.url|external_url %}
-        <article class="resource-item">
-          <div>
-            <h4>{{ resource.title }}</h4>
-            <span class="pill lilac">{{ resource.kind }}</span>
-          </div>
-          {% if link %}<a href="{{ link }}" rel="noreferrer" aria-label="Abrir {{ resource.title }}">{{ icon('external') }}</a>{% else %}<small>Enlace no disponible</small>{% endif %}
-        </article>
-        {% endfor %}
-      </div>
+        <ul class="resource-list">
+          {% for resource in institutional_resources %}
+            {% set link = resource.url|external_url %}
+            <li>{% if link %}<a href="{{ link }}" rel="noreferrer">{{ resource.title }} {{ icon('external') }}</a>{% else %}<span>{{ resource.title }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
       {% else %}
-      <p class="muted">No hay recursos institucionales publicados por ahora.</p>
+        <p class="muted">Aún no hay recursos institucionales publicados.</p>
       {% endif %}
+    </section>
+    <section class="panel">
+      <h2>Membresía</h2>
+      {% if license_days <= 30 %}<p>Tu licencia vence el <strong>{{ license_expires }}</strong>.</p>
+      {% else %}<p class="muted">Vigente hasta el {{ license_expires }}.</p>{% endif %}
+      <a href="{{ url_for('web.redeem') }}">Ver mis membresías {{ icon('arrow') }}</a>
     </section>
   </aside>
 </div>
