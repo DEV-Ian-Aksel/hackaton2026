@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Orientación y apoyo · SafeRise{% endblock %}
+{% block content %}
+<section class="panel page-intro">
+  <span class="pill pink">{{ icon('heart') }} Apoyo inmediato</span>
+  <h1>Orientación y emergencias</h1>
+  <p>Si estás en peligro inmediato en México, llama al 911.</p>
+  <div class="actions">
+    <a class="button danger" href="tel:911">{{ icon('phone') }} Llamar al 911</a>
+    <a class="button secondary" href="https://mujeres.hidalgo.gob.mx/" rel="noreferrer">Consultar servicios en Hidalgo {{ icon('arrow') }}</a>
+  </div>
+</section>
+{% include "support.html" %}
+{% endblock %}

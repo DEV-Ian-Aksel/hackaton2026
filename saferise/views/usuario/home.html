@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Rutas e inicio · SafeRise{% endblock %}
+{% block content %}
+<div class="split dashboard">
+  <div class="stack">
+    <section class="panel welcome">
+      <div>
+        <h1>{{ 'Hola, ' ~ profile.full_name if profile and profile.full_name else 'Bienvenida a SafeRise' }}</h1>
+      </div>
+    </section>
+    <section class="panel dashboard-routes">
+      <div class="section-header"><h2>Tus rutas</h2>{% if routes or not diagnosis %}<a href="{{ url_for('web.catalog') }}">Ver catálogo {{ icon('arrow') }}</a>{% endif %}</div>
+      {% if routes %}
+        {% for route in routes %}
+          <article class="dashboard-route">
+            <div>
+              <h3>{{ route.title }}</h3>
+              {% if route.category %}<p>{{ route.category.name }}</p>{% endif %}
+            </div>
+            <a class="button secondary" href="{{ url_for('web.results', diagnosis_id=diagnosis.id, _anchor='ruta-' ~ route.id) }}">Ver ruta {{ icon('arrow') }}</a>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <h3>{{ 'Puedes explorar el catálogo' if diagnosis else 'Empieza con tu diagnóstico' }}</h3>
+          <a class="button primary" href="{{ url_for('web.catalog' if diagnosis else 'web.questionnaire') }}">{{ 'Ver catálogo' if diagnosis else 'Iniciar diagnóstico' }} {{ icon('arrow') }}</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+  <aside class="stack">
+    {% include "support.html" %}
+    <section class="panel">
+      <a href="{{ url_for('web.redeem') }}">Canjear código institucional {{ icon('arrow') }}</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

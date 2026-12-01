@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}SafeRise · Tulancingo{% endblock %}
+{% block content %}
+<div class="landing">
+  <section class="split landing-hero">
+    <div>
+      <p class="auth-eyebrow">Tulancingo, Hidalgo</p>
+      <h1>Un espacio seguro para <em>crecer y emprender</em></h1>
+      <p class="lead">Orientación, apoyo y oportunidades de empleo y emprendimiento para mujeres en Tulancingo.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ url_for('web.register') }}">Crear cuenta {{ icon('arrow') }}</a>
+        <a href="{{ url_for('web.help_page') }}">Consultar la red de apoyo</a>
+      </div>
+    </div>
+    <div class="landing-photo" role="img" aria-label="Mujeres reunidas en un espacio comunitario"></div>
+  </section>
+  <section aria-labelledby="landing-services">
+    <h2 id="landing-services">Encuentra lo que necesitas</h2>
+    <div class="landing-services">
+      <article class="panel">
+        <span class="feature-icon lilac">{{ icon('heart') }}</span>
+        <h3>Diagnóstico personal</h3>
+        <p>Responde unas preguntas para encontrar rutas acordes a tus prioridades.</p>
+        <a href="{{ url_for('web.register') }}">Empezar {{ icon('arrow') }}</a>
+      </article>
+      <article class="panel">
+        <span class="feature-icon pink">{{ icon('map') }}</span>
+        <h3>Seguridad y orientación</h3>
+        <p>Ubica servicios de atención y acompañamiento en Hidalgo.</p>
+        <a href="{{ url_for('web.help_page') }}">Consultar servicios {{ icon('arrow') }}</a>
+      </article>
+      <article class="panel">
+        <span class="feature-icon mint">{{ icon('work') }}</span>
+        <h3>Empleo y emprendimiento</h3>
+        <p>Explora recursos de capacitación y desarrollo profesional.</p>
+      </article>
+    </div>
+  </section>
+  <section class="landing-start" aria-labelledby="landing-start">
+    <div>
+      <h2 id="landing-start">Empieza con tu diagnóstico</h2>
+      <p>Crea tu cuenta, identifica tus prioridades y consulta las rutas recomendadas.</p>
+    </div>
+    <a class="button primary" href="{{ url_for('web.register') }}">Crear cuenta {{ icon('arrow') }}</a>
+  </section>
+  {% include "support.html" %}
+</div>
+{% endblock %}

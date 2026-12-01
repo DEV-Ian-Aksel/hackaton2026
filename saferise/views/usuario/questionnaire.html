@@ -1,24 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Cuestionario | SafeRise{% endblock %}
+{% block title %}Diagnóstico · SafeRise{% endblock %}
 {% block content %}
+<form method="post" data-questionnaire>
+<input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+<section class="title-strip diagnosis-title">
   <h1>{{ form.title }}</h1>
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    {% for question in form.questions %}
-      <fieldset>
-        <legend>{{ question.question_text }}</legend>
-        {% for option in question.question_options %}
-          <div>
-            <label>
+  <div class="progress-row" data-progress hidden>
+    <progress max="{{ form.questions|length }}" value="1" aria-label="Progreso del diagnóstico"></progress><span data-step-label aria-live="polite"></span>
+  </div>
+</section>
+<div class="task-layout">
+  <section class="panel">
+      {% for question in form.questions %}
+        <fieldset class="question" data-question>
+          <legend>
+            {% if question.category %}<span class="question-topic">{{ question.category.name }}</span>{% endif %}
+            {{ question.question_text }}
+          </legend>
+          {% for option in question.question_options %}
+            <label class="option">
               <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}"
-                     {% if question.is_required %}required{% endif %}
-                     {% if selected.get(question.id|string) == option.id %}checked{% endif %}>
-              {{ option.option_text }}
+                {% if question.is_required %}required{% endif %}
+                {% if selected.get(question.id|string) == option.id %}checked{% endif %}>
+              <span>{{ option.option_text }}</span>
             </label>
-          </div>
-        {% endfor %}
-      </fieldset>
-    {% endfor %}
-    <button type="submit">Ver mis rutas</button>
-  </form>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <div class="actions step-actions">
+        <button type="button" class="button secondary" data-previous hidden><span class="reverse-arrow">{{ icon('arrow') }}</span> Anterior</button>
+        <button type="button" class="button primary" data-next hidden>Continuar {{ icon('arrow') }}</button>
+        <button type="submit" class="button primary" data-submit>Ver mi perfil de necesidades {{ icon('arrow') }}</button>
+      </div>
+  </section>
+</div>
+</form>
 {% endblock %}

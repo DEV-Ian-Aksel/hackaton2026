@@ -1,36 +1,65 @@
+{% from "icons.html" import icon %}
 <!doctype html>
 <html lang="es-MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-  <title>{% block title %}SafeRise{% endblock %}</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=styles_version) }}">
+  <script defer src="{{ url_for('static', filename='interface.js') }}"></script>
+  <title>{% block title %}SafeRise · Tulancingo{% endblock %}</title>
 </head>
-<body>
+<body{% if request.endpoint in ('web.login', 'web.register') %} class="auth-page {{ 'registration-page' if request.endpoint == 'web.register' else 'login-page' }}"{% endif %}>
+  {% set current = request.endpoint %}
+  {% set signed_in = session.get('access_token') %}
+  {% set authenticating = current in ('web.login', 'web.register') %}
+  <a class="skip" href="#contenido">Ir al contenido</a>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('web.home') }}">SafeRise</a>
-    <nav aria-label="Navegación principal">
-    {% if session.get('access_token') %}
-      <a href="{{ url_for('web.questionnaire') }}">Cuestionario</a>
-      <a href="{{ url_for('web.latest_results') }}">Mis rutas</a>
-      <a href="{{ url_for('web.catalog') }}">Catálogo</a>
-      <a href="{{ url_for('web.redeem') }}">Membresía</a>
-      <form method="post" action="{{ url_for('web.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-        <button class="secondary" type="submit">Cerrar sesión</button>
-      </form>
-    {% else %}
-      <a href="{{ url_for('web.login') }}">Ingresar</a>
-      <a href="{{ url_for('web.register') }}">Crear cuenta</a>
-    {% endif %}
-    </nav>
+    <div class="shell topbar">
+      <a class="brand" href="{{ url_for('web.landing') }}">
+        <span class="brand-icon">{{ icon('shield') }}</span>
+        <span>SafeRise<small>Tulancingo Seguro</small></span>
+      </a>
+      {% if signed_in and not authenticating %}
+      <nav aria-label="Navegación principal">
+        {% set entries = [
+            ('web.home', 'Rutas e inicio', ('web.home',)),
+            ('web.questionnaire', 'Diagnóstico', ('web.questionnaire',)),
+            ('web.catalog', 'Catálogo y directorio', ('web.catalog',)),
+            ('web.profile', 'Mi perfil y resultados', ('web.profile', 'web.results', 'web.latest_results', 'web.redeem'))
+        ] %}
+        {% for endpoint, label, active in entries %}
+          <a href="{{ url_for(endpoint) }}"{% if current in active %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="header-actions">
+        <a class="sos" href="{{ url_for('web.help_page') }}">{{ icon('phone') }} SOS</a>
+        <form method="post" action="{{ url_for('web.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="button secondary">{{ icon('exit') }} Cerrar sesión</button>
+        </form>
+      </div>
+      {% elif not authenticating %}
+      <nav class="public-nav" aria-label="Acceso">
+        <a href="{{ url_for('web.login') }}">Iniciar sesión</a>
+        <a class="button primary" href="{{ url_for('web.register') }}">Crear cuenta</a>
+      </nav>
+      {% endif %}
+    </div>
   </header>
-  <main>
+  <main id="contenido" class="shell" tabindex="-1">
     {% for message in get_flashed_messages() %}
-      <p role="status">{{ message }}</p>
+      <p class="notice" role="status">{{ message }}</p>
     {% endfor %}
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <strong>{{ icon('shield') }} SafeRise Tulancingo</strong>
+      <span>Emergencias <a href="tel:911">911</a></span>
+      <a href="{{ url_for('web.help_page') }}">Orientación y apoyo</a>
+    </div>
+  </footer>
 </body>
 </html>

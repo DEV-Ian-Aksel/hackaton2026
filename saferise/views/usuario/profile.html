@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Mi perfil y resultados · SafeRise{% endblock %}
+{% block content %}
+<div class="split profile-layout">
+  <div class="stack">
+    <section class="panel profile-intro">
+      <span class="avatar">{{ details.full_name[0]|upper if details and details.full_name else icon('user') }}</span>
+      <div><h1>{{ details.full_name if details and details.full_name else 'Mi perfil y resultados' }}</h1>
+      {% if details and details.occupation %}<p>{{ details.occupation }}</p>{% endif %}</div>
+    </section>
+    <section class="panel">
+    <h2>Mis datos</h2>
+    {% if details %}
+      <form method="post" class="form-stack profile-form">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <label>Correo de la cuenta<input value="{{ details.email or '' }}" readonly></label>
+        <label>Nombre o seudónimo<input name="full_name" value="{{ details.full_name or '' }}" maxlength="100" autocomplete="nickname"></label>
+        <label>Ocupación<input name="occupation" value="{{ details.occupation or '' }}" maxlength="100"></label>
+        <label>Escolaridad<input name="education_level" value="{{ details.education_level or '' }}" maxlength="100"></label>
+        <button type="submit" class="button primary">Guardar cambios</button>
+      </form>
+    {% else %}<p>Tu perfil aún no está disponible.</p>{% endif %}
+    </section>
+  </div>
+  <aside class="stack">
+    <section class="panel">
+      <div class="section-header">
+        <h2>{{ icon('heart') }} Último diagnóstico</h2>
+        {% if diagnosis %}<a class="button secondary" href="{{ url_for('web.questionnaire') }}">Responder de nuevo</a>{% endif %}
+      </div>
+      {% if diagnosis %}
+        {% include "usuario/priorities.html" %}
+        <a class="button primary" href="{{ url_for('web.results', diagnosis_id=diagnosis.id) }}">Ver resultados {{ icon('arrow') }}</a>
+      {% else %}
+        <p class="muted">Responde el diagnóstico para conocer tus prioridades y rutas.</p>
+        <a class="button primary" href="{{ url_for('web.questionnaire') }}">Iniciar diagnóstico {{ icon('arrow') }}</a>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h2>Acceso institucional</h2>
+      <a href="{{ url_for('web.redeem') }}">Canjear código de membresía {{ icon('arrow') }}</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

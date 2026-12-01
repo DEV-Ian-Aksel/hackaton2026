@@ -3,62 +3,98 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from saferise.controllers.seguridad import start_session
 from saferise.models import auth
 from saferise.models.supabase import SupabaseError
-from saferise.models.usuario import memberships, onboarding
+from saferise.models.usuario import memberships, onboarding, profile as profiles
 
 
 web = Blueprint("web", __name__)
 
+PURPOSES = (
+    ("empleo", "Emprender o empleo", "Autonomía económica", "work"),
+    ("apoyo", "Asesoría o apoyo", "Orientación y acompañamiento", "heart"),
+    ("mentoria", "Dar mentoría", "Guiar a otras mujeres", "user"),
+)
+LOCATIONS = (
+    ("tulancingo", "Tulancingo de Bravo"),
+    ("hidalgo", "Otro municipio de Hidalgo"),
+    ("otro", "Fuera de Hidalgo"),
+)
+
 
 @web.get("/")
+def landing():
+    if session.get("access_token"):
+        return redirect(url_for("web.home"))
+    return render_template("landing.html")
+
+
+@web.get("/inicio")
 def home():
-    target = "web.latest_results" if session.get("access_token") else "web.login"
-    return redirect(url_for(target))
+    token = session.get("access_token")
+    if not token:
+        return redirect(url_for("web.login"))
+    diagnosis = onboarding.diagnosis(token, session["user_id"])
+    routes = onboarding.assigned_routes(token, diagnosis["id"]) if diagnosis else []
+    profile = profiles.get(token, session["user_id"])
+    return render_template("usuario/home.html", diagnosis=diagnosis, routes=routes, profile=profile)
 
 
 @web.route("/ingresar", methods=["GET", "POST"])
 def login():
+    if request.method == "GET" and session.get("access_token"):
+        return redirect(url_for("web.home"))
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
         if not email or not password:
-            return render_template("login.html", error="Escribe tu correo y contraseña."), 400
+            return render_template("login.html", email=email, error="Escribe tu correo y contraseña."), 400
 
         try:
             data = auth.sign_in(email, password)
         except SupabaseError as error:
             if error.status in (400, 401, 403):
                 message = "Revisa tus credenciales y confirma tu correo."
-                return render_template("login.html", error=message), 401
+                return render_template("login.html", email=email, error=message), 401
             raise
 
         start_session(data)
-        return redirect(url_for("web.latest_results"), code=303)
+        return redirect(url_for("web.home"), code=303)
 
     return render_template("login.html")
 
 
 @web.route("/registro", methods=["GET", "POST"])
 def register():
+    options = {"purposes": PURPOSES, "locations": LOCATIONS}
     if request.method == "GET":
-        return render_template("register.html")
+        if session.get("access_token"):
+            return redirect(url_for("web.home"))
+        return render_template("register.html", **options)
 
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
-    if not email or len(password) < 6:
-        message = "Escribe tu correo y una contraseña de al menos seis caracteres."
-        return render_template("register.html", error=message), 400
+    full_name = request.form.get("full_name", "").strip()
+    purpose = request.form.get("purpose", "")
+    location = request.form.get("location", "")
+    fields = {"email": email, "full_name": full_name, "purpose": purpose, "location": location}
+    invalid_choice = (
+        purpose and purpose not in {option[0] for option in PURPOSES}
+        or location and location not in {option[0] for option in LOCATIONS}
+    )
+    if not email or len(password) < 6 or len(full_name) > 100 or invalid_choice:
+        message = "Revisa los datos del formulario e inténtalo de nuevo."
+        return render_template("register.html", error=message, fields=fields, **options), 400
 
     try:
-        data = auth.sign_up(email, password)
+        data = auth.sign_up(email, password, full_name, purpose=purpose, location=location)
     except SupabaseError as error:
         if error.status in (400, 422, 429):
             message = "No se pudo crear la cuenta. Revisa los datos o inténtalo más tarde."
-            return render_template("register.html", error=message), error.status
+            return render_template("register.html", error=message, fields=fields, **options), error.status
         raise
 
     if data.get("access_token"):
         start_session(data)
-        return redirect(url_for("web.latest_results"), code=303)
+        return redirect(url_for("web.home"), code=303)
 
     flash("Revisa tu correo para confirmar la cuenta y después inicia sesión.")
     return redirect(url_for("web.login"), code=303)
@@ -67,7 +103,7 @@ def register():
 @web.post("/salir")
 def logout():
     session.clear()
-    return redirect(url_for("web.login"))
+    return redirect(url_for("web.landing"), code=303)
 
 
 @web.route("/cuestionario", methods=["GET", "POST"])
@@ -126,12 +162,56 @@ def latest_results():
     return redirect(url_for("web.results", diagnosis_id=diagnosis["id"]))
 
 
+@web.route("/perfil", methods=["GET", "POST"])
+def profile():
+    token = session.get("access_token")
+    if not token:
+        return redirect(url_for("web.login"))
+    user_id = session["user_id"]
+    details = profiles.get(token, user_id)
+    diagnosis = onboarding.diagnosis(token, user_id)
+    if request.method == "POST":
+        fields = {field: request.form.get(field, "").strip() for field in ("full_name", "occupation", "education_level")}
+        if details is None or any(len(value) > 100 for value in fields.values()):
+            updated = False
+        else:
+            updated = profiles.update(token, user_id, fields)
+        if not updated:
+            return render_template(
+                "usuario/profile.html", details={**(details or {}), **fields}, diagnosis=diagnosis,
+                error="No se pudieron guardar los datos. Revisa los campos.",
+            ), 400
+        flash("Tu perfil se actualizó.")
+        return redirect(url_for("web.profile"), code=303)
+    return render_template("usuario/profile.html", details=details, diagnosis=diagnosis)
+
+
+@web.get("/apoyo")
+def help_page():
+    return render_template("help.html")
+
+
 @web.get("/catalogo")
 def catalog():
     token = session.get("access_token")
     if not token:
         return redirect(url_for("web.login"))
-    return render_template("usuario/catalog.html", routes=onboarding.catalog(token))
+    routes = onboarding.catalog(token)
+    category = request.args.get("area", "")
+    query = request.args.get("q", "").strip()
+    categories = sorted({route["category"]["name"] for route in routes if route.get("category")})
+    if category in categories:
+        routes = [route for route in routes if (route.get("category") or {}).get("name") == category]
+    if query:
+        needle = query.casefold()
+        routes = [
+            route for route in routes
+            if any(needle in value.casefold() for value in [
+                route["title"], route.get("description") or "",
+                *(resource["title"] for resource in route["resources"]),
+            ])
+        ]
+    return render_template("usuario/catalog.html", routes=routes, categories=categories, category=category, query=query)
 
 
 @web.route("/membresia", methods=["GET", "POST"])

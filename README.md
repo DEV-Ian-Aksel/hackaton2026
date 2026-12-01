@@ -7,14 +7,14 @@ profesional, emprendimiento e igualdad laboral.
 
 1. Crea un entorno virtual con `python -m venv .venv`. En Windows, instala las dependencias con `.venv\Scripts\python -m pip install -r requirements.txt`.
 2. Usa `.env.example` como referencia para completar tu `.env`. Configura `SUPABASE_URL` y usa la clave publicable del proyecto en `SUPABASE_KEY`. Genera `FLASK_SECRET_KEY` con `python -c "import secrets; print(secrets.token_hex(32))"`. En un despliegue HTTPS usa `SESSION_COOKIE_SECURE=1`.
-3. Ejecuta `.venv\Scripts\python -m flask --app app run` y abre `http://127.0.0.1:5000`. Cuando caduque la sesión, vuelve a ingresar.
+3. Ejecuta `.venv\Scripts\python -m flask --app app run --reload` y abre la dirección que imprime Flask. Si el puerto 5000 sigue sirviendo una instancia anterior, detén esa instancia desde su terminal o agrega `--port 53471` al comando para usar otro puerto. Cuando caduque la sesión, vuelve a ingresar.
 
 ## Probar el recorrido
 
 1. Crea una cuenta y confirma el correo si Supabase lo solicita. También puedes ingresar con una cuenta existente.
-2. Responde el cuestionario. Elige «Es una prioridad para mí» en alguna área para ver el puntaje y una ruta recomendada. Si eliges «No por ahora» en todas, puedes explorar el catálogo.
+2. Desde **Rutas e inicio**, abre **Diagnóstico**. Elige «Es una prioridad para mí» en alguna área para ver el puntaje y una ruta recomendada. Si eliges «No por ahora» en todas, puedes explorar el catálogo.
 3. Para probar el acceso institucional, usa un código vigente en **Membresía**. Se abrirá el catálogo, donde los recursos de la institución llevan la etiqueta **Institucional** si están publicados y la licencia está vigente.
-4. Cierra sesión y vuelve a ingresar. **Mis rutas** muestra el último diagnóstico guardado.
+4. En **Mi perfil y resultados**, puedes editar tu nombre o seudónimo y consultar tu último diagnóstico guardado. Puedes cerrar sesión desde esa pantalla.
 
 ## Estructura MVC
 

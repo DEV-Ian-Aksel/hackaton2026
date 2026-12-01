@@ -1,14 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Crear cuenta | SafeRise{% endblock %}
+{% block title %}Crear cuenta · SafeRise{% endblock %}
 {% block content %}
-  <h1>Crear cuenta</h1>
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <p><label>Correo <input type="email" name="email" autocomplete="email" required></label></p>
-    <p><label>Contraseña
-      <input type="password" name="password" autocomplete="new-password" minlength="6" required>
-    </label></p>
-    <button type="submit">Crear cuenta</button>
-  </form>
-  <p><a href="{{ url_for('web.login') }}">Ya tengo cuenta</a></p>
+{% set fields = fields|default({}) %}
+<div class="auth-composition register-layout">
+  <section class="register-frame" aria-labelledby="register-title">
+    <div class="register-card">
+      <header class="auth-heading">
+        <h1 id="register-title">Crea tu cuenta</h1>
+      </header>
+      <form method="post" class="register-form">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <fieldset class="purpose-field">
+          <legend>¿Cuál es tu propósito principal hoy? <small>Opcional</small></legend>
+          <div class="purpose-options">
+            {% for value, label, detail, symbol in purposes %}
+              <label class="purpose-card purpose-{{ value }}">
+                <input type="radio" name="purpose" value="{{ value }}"{% if fields.get('purpose') == value %} checked{% endif %}>
+                <span class="purpose-content">
+                  <span class="purpose-icon">{{ icon(symbol) }}</span>
+                  <strong>{{ label }}</strong>
+                  <small>{{ detail }}</small>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="register-fields">
+          <label>Nombre o seudónimo <small>Opcional</small>
+            <span class="auth-input">{{ icon('user') }}
+              <input name="full_name" value="{{ fields.get('full_name', '') }}" maxlength="100" placeholder="Ej. Carmen R. o Azul Tulancingo" autocomplete="nickname">
+            </span>
+          </label>
+          <label>Correo seguro
+            <span class="auth-input">{{ icon('mail') }}
+              <input type="email" name="email" value="{{ fields.get('email', '') }}" placeholder="nombre@correo.com" autocomplete="email" required>
+            </span>
+          </label>
+          <div>
+            <label for="register-password">Contraseña segura</label>
+            <span class="auth-input password-field">{{ icon('lock') }}
+              <input id="register-password" type="password" name="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required>
+              <button type="button" class="input-action" data-show-password hidden>Mostrar</button>
+            </span>
+          </div>
+          <label>Municipio o zona <small>Opcional</small>
+            <span class="auth-input">{{ icon('pin') }}
+              <select name="location">
+                <option value="">Selecciona tu zona</option>
+                {% for value, label in locations %}
+                  <option value="{{ value }}"{% if fields.get('location') == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </span>
+          </label>
+        </div>
+        <p class="register-notice">{{ icon('mail') }} <span>Te enviaremos un enlace para confirmar tu correo. Luego podrás ingresar y hacer tu diagnóstico.</span></p>
+        <div class="auth-actions">
+          <button type="submit" class="button primary">Crear cuenta y diagnóstico {{ icon('arrow') }}</button>
+          <a href="{{ url_for('web.login') }}">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+      </form>
+    </div>
+  </section>
+  {% include "community.html" %}
+</div>
 {% endblock %}

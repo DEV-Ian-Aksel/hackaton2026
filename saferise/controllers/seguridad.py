@@ -13,12 +13,22 @@ def start_session(data):
 
 
 def register_shared(app):
+    @app.after_request
+    def prevent_personal_page_cache(response):
+        if response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
     @app.before_request
     def check_form_token():
         if request.method == "POST":
             supplied = request.form.get("csrf_token", "").encode()
             expected = session.get("csrf_token", "").encode()
             if not expected or not secrets.compare_digest(supplied, expected):
+                if request.endpoint in ("web.login", "web.register"):
+                    flash("El formulario caducó. Vuelve a ingresar tus datos.")
+                    return redirect(url_for(request.endpoint), code=303)
                 abort(400)
         if "access_token" in session and "user_id" not in session:
             session.clear()

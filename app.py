@@ -1,4 +1,6 @@
 import os
+from hashlib import sha256
+from pathlib import Path
 
 from flask import Flask
 
@@ -24,6 +26,9 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+
+    stylesheet = Path(app.static_folder) / "styles.css"
+    app.jinja_env.globals["styles_version"] = sha256(stylesheet.read_bytes()).hexdigest()[:12]
 
     for name in ("SECRET_KEY", "SUPABASE_URL", "SUPABASE_KEY"):
         if not app.config[name]:

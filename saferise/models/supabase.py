@@ -7,9 +7,9 @@ class SupabaseError(Exception):
         self.status = status
 
 
-def request(method, path, *, token=None, **kwargs):
+def request(method, path, *, token=None, headers=None, **kwargs):
     config = current_app.config
-    headers = {"apikey": config["SUPABASE_KEY"]}
+    headers = {**(headers or {}), "apikey": config["SUPABASE_KEY"]}
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
