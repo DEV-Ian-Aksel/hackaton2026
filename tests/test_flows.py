@@ -317,6 +317,27 @@ class RoleFlows(TestCase):
         self.assertEqual(self.post("/salir").location, ADMIN + "/ingresar")
         self.assertEqual(self.client.get(ADMIN + "/").location, ADMIN + "/ingresar")
 
+    def test_admin_session_stays_in_admin_area_and_error_returns_to_admin_panel(self):
+        self.login("global", ADMIN + "/ingresar")
+        self.assertEqual(self.client.get("/inicio").location, ADMIN + "/")
+        self.assertEqual(self.client.get("/cuestionario").location, ADMIN + "/")
+        def database_rows(token, table, fields, **kwargs):
+            if table == "questionnaires":
+                return []
+            if table == "diagnosis_categories" and "is_active" in fields:
+                raise SupabaseError(400, "42703")
+            if table == "diagnosis_categories":
+                return [{"id": 1, "name": "Trabajo"}]
+            return []
+
+        self.mock(f"{GLOBAL_MODEL}.rows", side_effect=database_rows)
+        with self.assertLogs(level="WARNING") as captured:
+            response = self.client.get(ADMIN + "/cuestionario")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"La base de datos todav\xc3\xada no tiene aplicada la migraci\xc3\xb3n", response.data)
+        self.assertIn("code=42703", " ".join(captured.output))
+        self.assertTrue(response.headers["X-Request-ID"])
+
     def test_expired_admin_session_returns_to_its_own_login(self):
         self.login("global", ADMIN + "/ingresar")
         with patch(f"{GLOBAL_MODEL}.has_role", side_effect=SupabaseError(401)):

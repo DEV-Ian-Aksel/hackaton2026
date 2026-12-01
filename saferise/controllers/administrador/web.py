@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 
 from saferise.controllers.seguridad import start_session
 from saferise.models import auth
@@ -85,7 +85,20 @@ def section(page):
             "id,title,description,version,is_active,scoring_mode,questions(id,position,category_id,question_text,is_required,question_options(position,option_text,score))",
             order="is_active.desc,version.desc,id.desc",
         )
-        context["categories"] = dashboard.rows(token, "diagnosis_categories", "id,name,is_active", order="name,id")
+        try:
+            context["categories"] = dashboard.rows(token, "diagnosis_categories", "id,name,is_active", order="name,id")
+            context["questionnaire_management_ready"] = True
+        except SupabaseError as error:
+            if error.code not in {"42703", "PGRST204"}:
+                raise
+            current_app.logger.warning(
+                "questionnaire_migration_pending request_id=%s endpoint=%s code=%s",
+                getattr(g, "request_id", "unknown"), request.endpoint, error.code,
+            )
+            context["categories"] = dashboard.rows(token, "diagnosis_categories", "id,name", order="name,id")
+            for category in context["categories"]:
+                category["is_active"] = True
+            context["questionnaire_management_ready"] = False
         for item in questionnaires:
             item["editor_questions"] = [
                 {

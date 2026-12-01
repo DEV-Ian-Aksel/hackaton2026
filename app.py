@@ -1,5 +1,7 @@
+import logging
 import os
 from hashlib import sha256
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -58,6 +60,14 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+
+    if not app.testing and app.config.get("LOG_TO_FILE", True):
+        log_dir = Path(app.root_path) / "logs"
+        log_dir.mkdir(exist_ok=True)
+        handler = RotatingFileHandler(log_dir / "saferise.log", maxBytes=2_000_000, backupCount=3, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        app.logger.addHandler(handler)
+        app.logger.setLevel(logging.INFO)
 
     static_root = Path(app.static_folder)
     css_assets = {"base": static_root / "styles.css"}
