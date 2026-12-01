@@ -99,6 +99,16 @@ def section(page):
             for category in context["categories"]:
                 category["is_active"] = True
             context["questionnaire_management_ready"] = False
+        first_active = next((item for item in context["categories"] if item.get("is_active")), None)
+        context["new_questions"] = [{
+            "category_id": first_active["id"] if first_active else None,
+            "text": "", "required": True,
+            "options": [
+                {"text": "No por ahora", "score": 0},
+                {"text": "Me interesa explorar", "score": 1},
+                {"text": "Es una prioridad", "score": 2},
+            ],
+        }]
         for item in questionnaires:
             item["editor_questions"] = [
                 {
@@ -244,13 +254,15 @@ def save_questionnaire():
                 or not isinstance(questions, list) or not 1 <= len(questions) <= 100):
             raise ValueError
         for question in questions:
-            if (not isinstance(question, dict) or not isinstance(question.get("category_id"), int)
+            if (not isinstance(question, dict) or type(question.get("category_id")) is not int
                     or not isinstance(question.get("text"), str) or not question["text"].strip()
-                    or not isinstance(question.get("options"), list) or len(question["options"]) < 2):
+                    or not isinstance(question.get("options"), list) or not 2 <= len(question["options"]) <= 10
+                    or ("required" in question and type(question["required"]) is not bool)):
                 raise ValueError
             for option in question["options"]:
                 if (not isinstance(option, dict) or not isinstance(option.get("text"), str)
-                        or not option["text"].strip() or option.get("score") not in (0, 1, 2)):
+                        or not option["text"].strip() or type(option.get("score")) is not int
+                        or option["score"] not in (0, 1, 2)):
                     raise ValueError
     except (ValueError, TypeError, json.JSONDecodeError):
         return feedback("cuestionario", "Revisa los datos y el formato JSON de preguntas y opciones.")

@@ -281,6 +281,10 @@ class RoleFlows(TestCase):
         rpc = self.mock(f"{GLOBAL_MODEL}.rpc", side_effect=lambda token, name, **fields: stats if name == "saferise_admin_overview" else True)
         save = self.mock(f"{GLOBAL_MODEL}.save", return_value=[{"id": 1}])
         self.assert_pages(*(ADMIN + page for page in ("/", "/instituciones", "/catalogo", "/puntos", "/cuestionario", "/auditoria")))
+        questionnaire_page = self.client.get(ADMIN + "/cuestionario").data
+        self.assertIn("Agregar pregunta".encode(), questionnaire_page)
+        self.assertIn("Texto de la pregunta".encode(), questionnaire_page)
+        self.assertNotIn(b"Preguntas y opciones (JSON)", questionnaire_page)
         self.assertIn(f'class="brand" href="{ADMIN}/"'.encode(), self.client.get(ADMIN + "/instituciones").data)
         self.mock("saferise.models.support.violet_points", return_value=[])
         help_page = self.client.get("/apoyo").data

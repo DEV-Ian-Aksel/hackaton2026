@@ -70,3 +70,59 @@ if (form) {
     });
   }
 }
+
+document.querySelectorAll('[data-questionnaire-editor]').forEach((editor) => {
+  const questions = editor.querySelector('[data-editor-questions]');
+  const questionTemplate = editor.querySelector('[data-question-template]');
+  const optionTemplate = editor.querySelector('[data-option-template]');
+  const output = editor.querySelector('[data-editor-output]');
+
+  function refreshQuestionNumbers() {
+    const cards = [...questions.querySelectorAll('[data-editor-question]')];
+    editor.querySelector('[data-add-question]').disabled = cards.length >= 100;
+    cards.forEach((card, index) => {
+      card.querySelector('[data-question-number]').textContent = String(index + 1);
+      card.querySelector('[data-remove-question]').disabled = cards.length <= 1;
+      const options = card.querySelectorAll('[data-editor-option]');
+      card.querySelector('[data-add-option]').disabled = options.length >= 10;
+      options.forEach((option) => {
+        option.querySelector('[data-remove-option]').disabled = options.length <= 2;
+      });
+    });
+  }
+
+  editor.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('[data-add-question]')) {
+      const card = questionTemplate.content.querySelector('[data-editor-question]').cloneNode(true);
+      questions.append(card);
+      card.querySelector('[data-editor-question-text]').focus();
+    } else if (button.matches('[data-remove-question]')) {
+      button.closest('[data-editor-question]').remove();
+    } else if (button.matches('[data-add-option]')) {
+      const option = optionTemplate.content.querySelector('[data-editor-option]').cloneNode(true);
+      button.closest('[data-editor-question]').querySelector('[data-editor-options]').append(option);
+      option.querySelector('[data-editor-option-text]').focus();
+    } else if (button.matches('[data-remove-option]')) {
+      button.closest('[data-editor-option]').remove();
+    } else {
+      return;
+    }
+    refreshQuestionNumbers();
+  });
+
+  editor.addEventListener('submit', () => {
+    output.value = JSON.stringify([...questions.querySelectorAll('[data-editor-question]')].map((card) => ({
+      category_id: Number(card.querySelector('[data-editor-category]').value),
+      text: card.querySelector('[data-editor-question-text]').value.trim(),
+      required: card.querySelector('[data-editor-required]').checked,
+      options: [...card.querySelectorAll('[data-editor-option]')].map((option) => ({
+        text: option.querySelector('[data-editor-option-text]').value.trim(),
+        score: Number(option.querySelector('[data-editor-option-score]').value),
+      })),
+    })));
+  });
+
+  refreshQuestionNumbers();
+});

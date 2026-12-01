@@ -1,9 +1,69 @@
-<header class="admin-heading"><div><h1>Cuestionarios y áreas</h1><p>Crea versiones en borrador, edita sus preguntas y activa la versión que responderán las usuarias.</p></div></header>
-{% if not questionnaire_management_ready %}<p class="panel" role="status">La base de datos todavía no tiene aplicada la migración de administración de cuestionarios. Puedes consultar las versiones, pero la edición y las áreas estarán disponibles después de aplicar el archivo <code>supabase/migrations/20261201110000_admin_questionnaire_management.sql</code>.</p>{% endif %}
+{% macro question_card(question, categories) %}
+<fieldset class="admin-question-card" data-editor-question>
+  <legend>Pregunta <span data-question-number></span></legend>
+  <label>Área temática
+    <select data-editor-category required>
+      {% for category in categories %}
+        <option value="{{ category.id }}"{% if question.category_id == category.id %} selected{% endif %}{% if not category.is_active %} disabled{% endif %}>{{ category.name }}{% if not category.is_active %} (inactiva){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Texto de la pregunta
+    <textarea data-editor-question-text maxlength="1000" rows="2" required>{{ question.text }}</textarea>
+  </label>
+  <label class="admin-active-toggle"><input type="checkbox" data-editor-required{% if question.required %} checked{% endif %}> Obligatoria</label>
+  <div class="admin-editor-options" data-editor-options>
+    {% for option in question.options %}
+    <div class="admin-editor-option" data-editor-option>
+      <label>Texto de la opción <input data-editor-option-text maxlength="300" required value="{{ option.text }}"></label>
+      <label>Puntaje
+        <select data-editor-option-score aria-label="Puntaje de la opción">
+          {% for score in (0, 1, 2) %}<option value="{{ score }}"{% if option.score == score %} selected{% endif %}>{{ score }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="button" class="button secondary" data-remove-option>Quitar opción</button>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="admin-editor-actions">
+    <button type="button" class="button secondary" data-add-option>Agregar opción</button>
+    <button type="button" class="button secondary" data-remove-question>Quitar pregunta</button>
+  </div>
+</fieldset>
+{% endmacro %}
+{% macro editor_form(action, categories, questions, item=None, ready=True) %}
+<form method="post" action="{{ action }}" class="form-stack admin-questionnaire-editor" data-questionnaire-editor>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  {% if item %}<input type="hidden" name="questionnaire_id" value="{{ item.id }}">{% endif %}
+  <label>Título <input name="title" maxlength="180" required value="{{ item.title if item else '' }}"{% if not ready %} disabled{% endif %}></label>
+  <label>Descripción <textarea name="description" maxlength="1200" rows="2"{% if not ready %} disabled{% endif %}>{{ item.description or '' if item else '' }}</textarea></label>
+  <input type="hidden" name="questions_json" data-editor-output>
+  <div class="admin-question-list" data-editor-questions>
+    {% for question in questions %}{{ question_card(question, categories) }}{% endfor %}
+  </div>
+  <div class="admin-editor-actions">
+    <button type="button" class="button secondary" data-add-question{% if not ready %} disabled{% endif %}>Agregar pregunta</button>
+    <button type="submit" class="button primary"{% if not ready %} disabled{% endif %}>{{ 'Guardar cambios' if item else 'Crear borrador' }}</button>
+  </div>
+  <template data-question-template>{{ question_card({'category_id': (categories|selectattr('is_active')|first).id if categories|selectattr('is_active')|first else none, 'text': '', 'required': true, 'options': [{'text': '', 'score': 0}, {'text': '', 'score': 1}]}, categories) }}</template>
+  <template data-option-template>
+    <div class="admin-editor-option" data-editor-option>
+      <label>Texto de la opción <input data-editor-option-text maxlength="300" required></label>
+      <label>Puntaje
+        <select data-editor-option-score aria-label="Puntaje de la opción"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+      </label>
+      <button type="button" class="button secondary" data-remove-option>Quitar opción</button>
+    </div>
+  </template>
+</form>
+{% endmacro %}
+
+<header class="admin-heading"><div><h1>Cuestionarios y áreas</h1><p>Administra áreas, preguntas y opciones con puntaje sin editar código.</p></div></header>
+{% if not questionnaire_management_ready %}<p class="panel" role="status">La base de datos todavía no tiene aplicada la migración de administración de cuestionarios. Puedes consultar las versiones, pero agregar, editar y guardar estará disponible después de aplicar <code>supabase/migrations/20261201110000_admin_questionnaire_management.sql</code>.</p>{% endif %}
 
 <section class="panel">
   <h2>Áreas temáticas</h2>
-  <p class="field-note">Las áreas se usan para agrupar preguntas y recomendar rutas. Los cambios de nombre se reflejan en todo el sistema.</p>
+  <p class="field-note">Las áreas agrupan preguntas y ayudan a recomendar rutas. Los cambios de nombre se reflejan en todo el sistema.</p>
   <div class="admin-category-list">
     {% for category in categories %}
     <form method="post" action="{{ url_for('administrador.save_diagnosis_category') }}" class="admin-category-form">
@@ -25,17 +85,8 @@
 
 <section class="panel">
   <h2>Crear cuestionario</h2>
-  <p class="field-note">Guárdalo como borrador; después podrás activarlo. Cada pregunta necesita un área y al menos dos opciones con puntaje 0, 1 o 2.</p>
-  <form method="post" action="{{ url_for('administrador.save_questionnaire') }}" class="form-stack">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <label>Título <input name="title" maxlength="180" required{% if not questionnaire_management_ready %} disabled{% endif %}></label>
-    <label>Descripción <textarea name="description" maxlength="1200" rows="2"{% if not questionnaire_management_ready %} disabled{% endif %}></textarea></label>
-    <label>Preguntas y opciones (JSON)
-      <textarea name="questions_json" rows="12" required aria-describedby="question-json-help" placeholder='[{"category_id": 1, "text": "¿Qué tema quieres explorar?", "required": true, "options": [{"text": "No por ahora", "score": 0}, {"text": "Me interesa explorar", "score": 1}, {"text": "Es una prioridad", "score": 2}]}]'{% if not questionnaire_management_ready %} disabled{% endif %}></textarea>
-    </label>
-    <p id="question-json-help" class="field-note">Cada pregunta requiere <code>category_id</code> (ID visible junto al área), <code>text</code>, <code>required</code> y <code>options</code>. Usa el ejemplo y reemplaza el ID por el de tu área.</p>
-    <button class="button primary" type="submit"{% if not questionnaire_management_ready %} disabled{% endif %}>Crear borrador</button>
-  </form>
+  <p class="field-note">Añade preguntas y opciones con puntaje de 0, 1 o 2. Se guardará como borrador hasta que lo actives.</p>
+  {{ editor_form(url_for('administrador.save_questionnaire'), categories, new_questions, ready=questionnaire_management_ready) }}
 </section>
 
 <section class="panel">
@@ -52,28 +103,19 @@
         {% endfor %}
       </ol>
       {% if not item.is_active %}
-      <form method="post" action="{{ url_for('administrador.save_questionnaire') }}" class="form-stack admin-edit-questionnaire">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-        <input type="hidden" name="questionnaire_id" value="{{ item.id }}">
-        <h3>Editar borrador</h3>
-        <label>Título <input name="title" maxlength="180" required value="{{ item.title }}"{% if not questionnaire_management_ready %} disabled{% endif %}></label>
-        <label>Descripción <textarea name="description" maxlength="1200" rows="2"{% if not questionnaire_management_ready %} disabled{% endif %}>{{ item.description or '' }}</textarea></label>
-        <label>Preguntas y opciones (JSON)
-          <textarea name="questions_json" rows="12" required{% if not questionnaire_management_ready %} disabled{% endif %}>{{ item.editor_questions|tojson }}</textarea>
-        </label>
-        <p class="field-note">Usa el formato indicado en “Crear cuestionario”. Las opciones deben incluir texto y puntaje (0, 1 o 2).</p>
-        <button class="button secondary" type="submit"{% if not questionnaire_management_ready %} disabled{% endif %}>Guardar cambios</button>
-      </form>
-      <form method="post" action="{{ url_for('administrador.activate_questionnaire', questionnaire_id=item.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-        <button type="submit" class="button primary">Activar esta versión</button>
-      </form>
+        <h3>Editar esta versión</h3>
+        <p class="field-note">Si ya tiene diagnósticos respondidos, guardar creará una nueva versión para conservar intacto el historial.</p>
+        {{ editor_form(url_for('administrador.save_questionnaire'), categories, item.editor_questions, item=item, ready=questionnaire_management_ready) }}
+        <form method="post" action="{{ url_for('administrador.activate_questionnaire', questionnaire_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="button primary">Activar esta versión</button>
+        </form>
       {% else %}
-      <form method="post" action="{{ url_for('administrador.deactivate_questionnaire', questionnaire_id=item.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-        <button type="submit" class="button secondary">Desactivar cuestionario</button>
-      </form>
-      <p class="field-note">La versión activa queda bloqueada para proteger los diagnósticos ya registrados. Desactívala para crear una nueva versión editable.</p>
+        <form method="post" action="{{ url_for('administrador.deactivate_questionnaire', questionnaire_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="button secondary">Desactivar cuestionario</button>
+        </form>
+        <p class="field-note">La versión activa se bloquea mientras recibe respuestas. Puedes desactivarla y guardar cambios en una nueva versión.</p>
       {% endif %}
     </details>
   {% else %}<p class="muted">Aún no hay cuestionarios registrados.</p>{% endfor %}

@@ -33,10 +33,26 @@
 .admin-category-form .admin-active-toggle { display: flex; align-items: center; gap: .4rem; grid-column: 1; }
 .admin-edit-questionnaire { margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--line); }
 .admin-content code { overflow-wrap: anywhere; }
+.admin-questionnaire-editor { margin-top: .8rem; }
+.admin-question-list { display: grid; gap: .8rem; }
+.admin-question-card { display: grid; gap: .75rem; min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .9rem; }
+.admin-question-card legend { padding-inline: .35rem; font-weight: 700; }
+.admin-question-card textarea { width: 100%; }
+.admin-question-card .admin-active-toggle { display: flex; align-items: center; gap: .4rem; }
+.admin-editor-options { display: grid; gap: .6rem; }
+.admin-editor-option { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, .3fr) auto; gap: .6rem; align-items: end; padding: .7rem; background: #fbf7f8; border-radius: .7rem; }
+.admin-editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.admin-questionnaire-editor button:disabled { opacity: .55; cursor: not-allowed; }
 .admin-table-caption { text-align: left; font-weight: 650; padding: .55rem .45rem; }
 @media (max-width: 850px) {
   .admin-layout, .admin-columns { grid-template-columns: minmax(0, 1fr); }
   .admin-sidebar { position: static; }
   .admin-sidebar nav { flex-direction: row; flex-wrap: wrap; }
   .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-editor-option { grid-template-columns: minmax(0, 1fr) minmax(5rem, .35fr); }
+  .admin-editor-option button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 520px) {
+  .admin-category-form, .admin-editor-option { grid-template-columns: minmax(0, 1fr); }
+  .admin-category-form .admin-active-toggle, .admin-editor-option button { grid-column: auto; }
 }

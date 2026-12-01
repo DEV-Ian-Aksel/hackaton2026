@@ -60,6 +60,7 @@ begin
   end if;
 
   if p_questionnaire is null then
+    lock table public.questionnaires in share row exclusive mode;
     select coalesce(max(version), 0) + 1 into form_version from public.questionnaires;
     insert into public.questionnaires (title, version, description, is_active, scoring_mode)
       values (btrim(p_title), form_version, nullif(btrim(coalesce(p_description, '')), ''), false, 'normalized_100')
