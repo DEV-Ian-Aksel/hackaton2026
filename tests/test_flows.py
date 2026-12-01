@@ -385,7 +385,8 @@ class ViewStylesAndPublicInfo(TestCase):
         for phrase in (
             "$0", "Registro y perfil", "Diagnóstico personalizado", "Rutas personalizadas",
             "Directorios de apoyo", "Recursos informativos", "Comunidades de networking",
-            "$49 MXN", "$99 MXN", "$149 MXN", "$199 MXN", "SafeRise no procesa pagos",
+            "$67.50 MXN", "$94.50 MXN", "$135.00 MXN", "$175.50 MXN",
+            "Mentorías personalizadas", "escenario ilustrativo", "SafeRise no procesa pagos",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, landing)
