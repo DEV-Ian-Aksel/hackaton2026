@@ -1,0 +1,496 @@
+{% extends "base.html" %}
+{% block title %}SafeRise | Tulancingo Seguro{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">{% endblock %}
+{% block body_class %}sr-home-page{% endblock %}
+{% block main_class %}sr-home-main{% endblock %}
+
+{% block content %}
+<div class="sr-home">
+
+  <!-- Barra de seguridad -->
+  <header class="sr-security">
+    <div class="sr-security__message">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3 19 6v5.4c0 4.4-2.8 7.8-7 9.6-4.2-1.8-7-5.2-7-9.6V6l7-3Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>
+        <strong>Navegación protegida:</strong>
+        Cifrado 256-bit y modo discreto activo en Tulancingo de Bravo
+      </span>
+    </div>
+
+    <div class="sr-security__actions">
+      <span>¿Equipo compartido o cibercafé?</span>
+      <span>Presiona <kbd>Esc</kbd> 2 veces</span>
+      {% if session.get('access_token') %}
+      <a class="sr-login-top" href="{{ url_for('web.latest_results') }}">Ir a mis rutas</a>
+      {% else %}
+      <a class="sr-login-top" href="{{ url_for('web.login') }}">Iniciar sesión</a>
+      <a class="sr-register-top" href="{{ url_for('web.register') }}">Registrarse</a>
+      {% endif %}
+      <a
+        class="sr-quick-exit"
+        href="https://www.google.com/"
+        data-quick-exit
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10 17l5-5-5-5"/>
+          <path d="M15 12H3"/>
+          <path d="M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+        </svg>
+        Salida Inmediata
+      </a>
+    </div>
+  </header>
+
+    <!-- Hero -->
+    <section class="sr-hero">
+      <div class="sr-hero__inner">
+
+        <div class="sr-hero__copy">
+          <div class="sr-hero__badge">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3 19 6v5.4c0 4.4-2.8 7.8-7 9.6-4.2-1.8-7-5.2-7-9.6V6l7-3Z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Iniciativa de Autonomía &amp; Protección Integral</span>
+            <i></i>
+            <span class="sr-hero__location">Tulancingo de Bravo, Hgo.</span>
+          </div>
+
+          <h1>
+            Tu espacio seguro para
+            <span class="sr-highlight sr-highlight--lavender">crecer,</span>
+            <span class="sr-highlight sr-highlight--plum">emprender</span>
+            y transitar con total libertad.
+          </h1>
+
+          <p class="sr-hero__description">
+            SafeRise conecta a mujeres en Tulancingo con rutas seguras verificadas
+            en colonias prioritarias, diagnóstico confidencial de autonomía,
+            microcréditos locales y una red sorora de mentoras de Hidalgo.
+          </p>
+
+          <div class="sr-hero__buttons">
+            <a class="sr-button sr-button--primary" href="{{ url_for('web.questionnaire') if session.get('access_token') else url_for('web.register') }}">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="16" rx="2"/>
+                <path d="M8 3v4m8-4v4M8 12h8m-8 4h5"/>
+                <path d="m16 16 2 2 4-4"/>
+              </svg>
+              Comenzar Diagnóstico Confidencial
+            </a>
+
+            <a class="sr-button sr-button--secondary" href="#rutas">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+              </svg>
+              Explorar Red de Apoyos y Rutas
+            </a>
+          </div>
+
+          <div class="sr-stats">
+            <article class="sr-stat">
+              <span class="sr-stat__icon sr-stat__icon--lavender">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3"/>
+                  <path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4"/>
+                </svg>
+              </span>
+              <span>
+                <strong>+1,280</strong>
+                <small>Mujeres unidas</small>
+              </span>
+            </article>
+
+            <article class="sr-stat">
+              <span class="sr-stat__icon sr-stat__icon--pink">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="11" rx="2"/>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>
+                </svg>
+              </span>
+              <span>
+                <strong>100%</strong>
+                <small>Gratuito y anónimo</small>
+              </span>
+            </article>
+
+            <article class="sr-stat">
+              <span class="sr-stat__icon sr-stat__icon--mint">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3 19 6v5.4c0 4.4-2.8 7.8-7 9.6-4.2-1.8-7-5.2-7-9.6V6l7-3Z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <span>
+                <strong>Activo</strong>
+                <small>Protocolo Violeta</small>
+              </span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Imagen y tarjetas flotantes -->
+        <div class="sr-hero__visual">
+          <div class="sr-hero__points">
+            <span class="sr-floating-icon sr-floating-icon--pink">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 9h16v11H4z"/>
+                <path d="M3 9l2-5h14l2 5M8 13h8m-8 3h8"/>
+              </svg>
+            </span>
+            <span>
+              <strong>48 Puntos Violeta</strong>
+              <small>Comercios y refugios en Tulancingo</small>
+            </span>
+          </div>
+
+          <figure class="sr-hero__photo">
+            <img
+              src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85"
+              alt="Mujeres reunidas en una actividad comunitaria"
+            >
+          </figure>
+
+          <div class="sr-route-card">
+            <span class="sr-route-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                <circle cx="12" cy="10" r="2.5"/>
+              </svg>
+            </span>
+
+            <span class="sr-route-card__copy">
+              <strong>Circuito Caltengo - Centro</strong>
+              <small>Iluminación y comercios vigías activos</small>
+            </span>
+
+            <span class="sr-route-card__safe">98% Segura</span>
+          </div>
+
+          <div class="sr-credit-card">
+            <span class="sr-floating-icon sr-floating-icon--mint">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="13" rx="2"/>
+                <path d="M3 10h18m-13 5h4"/>
+                <circle cx="17" cy="15" r="1"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Tasa 0% Municipal</strong>
+              <small>Créditos de $5,000 a $25,000 MXN</small>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Pilares -->
+    <section class="sr-ecosystem">
+      <div class="sr-section-heading">
+        <div>
+          <p class="sr-eyebrow">Ecosistema integral de protección</p>
+          <h2>Tres pilares diseñados para tu tranquilidad y avance económico</h2>
+          <p class="sr-section-description">
+            Herramientas prácticas construidas con perspectiva de género,
+            vinculación interinstitucional y respaldo directo del tejido
+            comunitario de Hidalgo.
+          </p>
+        </div>
+
+        <div class="sr-sync">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.5"/>
+            <circle cx="12" cy="3.5" r="1.5"/>
+            <circle cx="19.4" cy="7.8" r="1.5"/>
+            <circle cx="19.4" cy="16.2" r="1.5"/>
+            <circle cx="12" cy="20.5" r="1.5"/>
+            <circle cx="4.6" cy="16.2" r="1.5"/>
+            <circle cx="4.6" cy="7.8" r="1.5"/>
+            <path d="m12 6 0 3.5m5.5-.7-3 2m3 5-3-2m-2.5 5.2V14m-5.5.8 3-2m-3-5 3 2"/>
+          </svg>
+          Sincronizado con C4 y Red Violeta
+        </div>
+      </div>
+
+      <div class="sr-pillar-grid">
+
+        <!-- Diagnóstico -->
+        <article class="sr-pillar">
+          <div class="sr-pillar__top">
+            <span class="sr-pillar__icon sr-pillar__icon--lavender">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 4h14v16H5z"/>
+                <path d="M9 4V2h6v2m-6 5a3 3 0 1 1 4.8 2.4c-1 .7-1.8 1-1.8 2.1m0 2.5h.01"/>
+              </svg>
+            </span>
+            <span class="sr-pill">5 minutos</span>
+          </div>
+
+          <h3>Diagnóstico Confidencial &amp; Personalizado</h3>
+          <p>
+            Evaluación integral de 10 preguntas sin recopilar tu nombre ni
+            ubicación exacta. Identifica tu grado de autonomía, factores de
+            riesgo y apoyos gubernamentales vigentes en Hidalgo.
+          </p>
+
+          <ul class="sr-checklist">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Cero rastreo IP ni cookies publicitarias
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Ficha de orientación descargable en PDF neutro
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Canalización al Centro de Justicia
+            </li>
+          </ul>
+
+          <a class="sr-pillar__link" href="{{ url_for('web.questionnaire') if session.get('access_token') else url_for('web.register') }}">
+            Iniciar test confidencial
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <!-- Rutas seguras -->
+        <article class="sr-pillar" id="rutas">
+          <div class="sr-pillar__top">
+            <span class="sr-pillar__icon sr-pillar__icon--pink">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/>
+                <path d="M9 3v15m6-12v15"/>
+              </svg>
+            </span>
+            <span class="sr-pill sr-pill--pink">En tiempo real</span>
+          </div>
+
+          <h3>Rutas Seguras &amp; Puntos Violeta</h3>
+          <p>
+            Cartografía comunitaria con paradas de transporte público
+            iluminadas, negocios capacitados en auxilio primario y enlace con
+            patrullas municipales de Tulancingo.
+          </p>
+
+          <div class="sr-map-preview" aria-label="Vista ilustrativa de una ruta en Tulancingo">
+            <span class="sr-map-road sr-map-road--one"></span>
+            <span class="sr-map-road sr-map-road--two"></span>
+            <span class="sr-map-road sr-map-road--three"></span>
+            <span class="sr-map-label">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                <circle cx="12" cy="10" r="2.5"/>
+              </svg>
+              Parque Juárez / Calzada 5 de Mayo
+            </span>
+          </div>
+
+          <ul class="sr-checklist">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Botón de alerta discreta en 1 toque
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Reportes anónimos de luminarias o incidentes
+            </li>
+          </ul>
+
+          <a class="sr-pillar__link sr-pillar__link--pink" href="{{ url_for('web.catalog') if session.get('access_token') else url_for('web.register') }}">
+            Consultar mapa de Tulancingo
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <!-- Autonomía económica -->
+        <article class="sr-pillar">
+          <div class="sr-pillar__top">
+            <span class="sr-pillar__icon sr-pillar__icon--mint">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m8 12 3 3 8-8"/>
+                <path d="m3 12 5-5 4 1 2-2 7 7-7 7-3-3"/>
+                <path d="m5 14 3 3m-1-6 5 5m-2-7 6 6"/>
+              </svg>
+            </span>
+            <span class="sr-pill sr-pill--mint">Hasta $25,000 MXN</span>
+          </div>
+
+          <h3>Autonomía Económica &amp; Mentorías</h3>
+          <p>
+            Ruta directa a apoyos para emprendedoras, cursos gratuitos de
+            oficios técnicos y mentoría individual con abogadas y contadoras.
+          </p>
+
+          <ul class="sr-checklist">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Sin buró de crédito ni avales abusivos
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Talleres ICATHI con valor curricular
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 2.5 2.5L16 9"/>
+              </svg>
+              Acompañamiento legal en divorcio o pensión
+            </li>
+          </ul>
+
+          <a class="sr-pillar__link sr-pillar__link--mint" href="#contacto">
+            Solicitar apoyo o mentoría
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Diagnóstico rápido -->
+    <section class="sr-diagnostic" id="diagnostico">
+      <div class="sr-diagnostic__panel">
+        <div class="sr-diagnostic__copy">
+          <p class="sr-eyebrow">¿No sabes por dónde comenzar?</p>
+          <h2>Comienza tu diagnóstico guiado</h2>
+          <p>
+            Responde el cuestionario para recibir una ruta sugerida de apoyo.
+            Necesitarás crear una cuenta para guardar tus resultados.
+          </p>
+        </div>
+
+        <div class="sr-diagnostic__actions" id="contacto">
+          <a class="sr-button sr-button--primary" href="{{ url_for('web.questionnaire') if session.get('access_token') else url_for('web.register') }}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m10 8 6 4-6 4V8Z"/>
+            </svg>
+            Iniciar Test Exprés
+          </a>
+
+          <a class="sr-button sr-button--contact" href="tel:+528008900860">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z"/>
+            </svg>
+            Hablar con una Asesora (800 890 0860)
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Respaldo institucional -->
+    <section class="sr-institutions">
+      <div class="sr-institutions__heading">
+        <p class="sr-eyebrow">Respaldo institucional y comunitario</p>
+        <h2>Coordinación directa con instancias oficiales de Hidalgo</h2>
+        <p>
+          SafeRise busca facilitar la canalización legal, médica y de seguridad
+          con instituciones y redes de apoyo.
+        </p>
+      </div>
+
+      <div class="sr-institutions__grid">
+        <article class="sr-institution">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 21h18M5 21V9m14 12V9M3 9l9-6 9 6H3Z"/>
+            <path d="M9 21v-7h6v7m-6-8h.01M12 10h.01M15 13h.01"/>
+          </svg>
+          <strong>Instancia Municipal</strong>
+          <span>Mujeres Tulancingo</span>
+        </article>
+
+        <article class="sr-institution">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m14 4 6 6M4 20l6-6m-2-9 9 9m-12-6 6-6m3 15 6-6"/>
+            <path d="m3 21 3-1 14-14-2-2L4 18l-1 3Z"/>
+          </svg>
+          <strong>CJM Hidalgo</strong>
+          <span>Justicia Especializada</span>
+        </article>
+
+        <article class="sr-institution">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m2 8 10-5 10 5-10 5L2 8Z"/>
+            <path d="M6 10v6c3.5 3 8.5 3 12 0v-6m4-2v7"/>
+          </svg>
+          <strong>ICATHI Hidalgo</strong>
+          <span>Capacitación Laboral</span>
+        </article>
+
+        <article class="sr-institution">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="8" cy="7" r="2.5"/>
+            <circle cx="16" cy="7" r="2.5"/>
+            <path d="M3 20v-2a5 5 0 0 1 10 0v2m-3-2a5 5 0 0 1 10 0v2"/>
+            <path d="M11 13a5 5 0 0 1 8 3"/>
+          </svg>
+          <strong>DIF Tulancingo</strong>
+          <span>Protección a la Familia</span>
+        </article>
+
+        <article class="sr-institution">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="6" width="14" height="12" rx="2"/>
+            <path d="m17 10 4-3v10l-4-3M7 10l4 2-4 2v-4Z"/>
+          </svg>
+          <strong>C4 Tulancingo</strong>
+          <span>Monitoreo &amp; Auxilio 911</span>
+        </article>
+      </div>
+    </section>
+</div>
+
+<script>
+  (() => {
+    const exitLink = document.querySelector("[data-quick-exit]");
+    let escapeCount = 0;
+    let resetTimer;
+
+    if (!exitLink) return;
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.repeat) return;
+
+      escapeCount += 1;
+      window.clearTimeout(resetTimer);
+
+      if (escapeCount >= 2) {
+        window.location.replace(exitLink.href);
+        return;
+      }
+
+      resetTimer = window.setTimeout(() => {
+        escapeCount = 0;
+      }, 1500);
+    });
+  })();
+</script>
+{% endblock %}

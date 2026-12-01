@@ -2,6 +2,7 @@ import os
 from hashlib import sha256
 from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import Flask
 
 from saferise.controllers.administrador.web import administrador
@@ -10,8 +11,8 @@ from saferise.controllers.seguridad import register_shared
 from saferise.controllers.usuario.web import web
 from saferise.controllers.usuario_organizacion.web import usuario_organizacion
 
-
 def create_app(config=None):
+    load_dotenv()
     app = Flask(
         __name__,
         template_folder="saferise/views",
@@ -41,3 +42,7 @@ def create_app(config=None):
     app.register_blueprint(administrador_organizacion, url_prefix="/administrador-organizacion")
     app.register_blueprint(administrador, url_prefix="/administrador")
     return app
+
+
+if __name__ == "__main__":
+    create_app().run()
