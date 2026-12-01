@@ -3,12 +3,19 @@
 {% block content %}
 <div class="task-layout">
   <section class="panel auth-panel">
-    <h1>Activa tu membresía</h1>
+    <h1>Membresías</h1>
+    {% if institutions %}
+      <ul class="resource-list personal-list">
+        {% for institution in institutions %}
+          <li><strong>{{ institution.name }}</strong><span class="pill {{ 'mint' if institution.active else 'pink' }}">{{ 'Activa' if institution.active else 'Sin vigencia' }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
     <p class="lead">Canjea el código de tu escuela, empresa u organización para consultar sus recursos.</p>
     <form method="post" class="form-stack">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <label>Código institucional
-        <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <input name="code" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" required>
       </label>
       <button type="submit" class="button primary">Canjear código {{ icon('arrow') }}</button>
     </form>

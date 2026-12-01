@@ -31,14 +31,28 @@
       {% if diagnosis %}
         {% include "usuario/priorities.html" %}
         <a class="button primary" href="{{ url_for('web.results', diagnosis_id=diagnosis.id) }}">Ver resultados {{ icon('arrow') }}</a>
+        {% if history|length > 1 %}
+          <details class="profile-history">
+            <summary>Diagnósticos anteriores</summary>
+            <ul class="resource-list">
+              {% for item in history if item.id != diagnosis.id %}
+                <li><a href="{{ url_for('web.results', diagnosis_id=item.id) }}">Ver diagnóstico del <time datetime="{{ item.generated_at }}">{{ item.generated_at[:10] }}</time></a></li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
       {% else %}
         <p class="muted">Responde el diagnóstico para conocer tus prioridades y rutas.</p>
         <a class="button primary" href="{{ url_for('web.questionnaire') }}">Iniciar diagnóstico {{ icon('arrow') }}</a>
       {% endif %}
     </section>
     <section class="panel">
-      <h2>Acceso institucional</h2>
-      <a href="{{ url_for('web.redeem') }}">Canjear código de membresía {{ icon('arrow') }}</a>
+      <h2>Mi cuenta</h2>
+      <ul class="resource-list">
+        <li><a href="{{ url_for('web.my_library') }}">Mi lista {{ icon('arrow') }}</a></li>
+        <li><a href="{{ url_for('web.redeem') }}">Membresías {{ icon('arrow') }}</a></li>
+        <li><a href="{{ url_for('web.change_password') }}">Cambiar contraseña {{ icon('arrow') }}</a></li>
+      </ul>
     </section>
   </aside>
 </div>

@@ -1,0 +1,24 @@
+{% macro point_fields(point=none) %}
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <label>Nombre<input name="name" maxlength="160" value="{{ point.name if point else '' }}" required></label>
+  <label>Dirección pública<input name="address" maxlength="220" value="{{ point.address if point else '' }}" required></label>
+  <label>Horario<input name="hours" maxlength="160" value="{{ point.hours if point else '' }}"></label>
+  <label class="admin-check"><input type="checkbox" name="published"{% if point and point.published %} checked{% endif %}> Mostrar en el directorio público</label>
+  <button class="button primary" type="submit">Guardar punto</button>
+{% endmacro %}
+<header class="admin-heading"><div><h1>Puntos Violeta</h1><p>Gestiona las ubicaciones que aparecen en Orientación y apoyo.</p></div></header>
+<div class="admin-columns">
+  <section class="panel">
+    <h2>Registrar punto</h2>
+    <form method="post" action="{{ url_for('administrador.save_point') }}" class="form-stack">{{ point_fields() }}</form>
+  </section>
+  <section class="panel">
+    <h2>Directorio</h2>
+    {% for point in points %}
+    <details class="admin-record">
+      <summary><strong>{{ point.name }}</strong> <span class="pill {{ 'mint' if point.published else 'lilac' }}">{{ 'Publicado' if point.published else 'Borrador' }}</span></summary>
+      <form method="post" action="{{ url_for('administrador.save_point', point_id=point.id) }}" class="form-stack">{{ point_fields(point) }}</form>
+    </details>
+    {% else %}<p class="muted">Aún no hay puntos registrados.</p>{% endfor %}
+  </section>
+</div>

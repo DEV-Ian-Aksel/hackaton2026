@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Acceso institucional · SafeRise{% endblock %}
+{% block content %}
+<section class="panel org-login">
+  <img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="64" height="64" alt="">
+  <h1>Acceso institucional</h1>
+  <p class="lead">Ingresa con tu cuenta de administración de la organización.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <label>Correo institucional
+      <input type="email" name="email" value="{{ email|default('') }}" autocomplete="username" required>
+    </label>
+    <label for="org-password">Contraseña</label>
+    <div class="password-field">
+      <input id="org-password" type="password" name="password" autocomplete="current-password" required>
+      <button class="input-action" type="button" data-show-password hidden>Mostrar</button>
+    </div>
+    <button type="submit" class="button primary full">Iniciar sesión</button>
+  </form>
+</section>
+{% endblock %}

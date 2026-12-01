@@ -1,6 +1,151 @@
 {% extends "base.html" %}
-{% block title %}Administrador de organización | SafeRise{% endblock %}
+{% from "administrador_organizacion/campos_recurso.html" import resource_fields %}
+{% block title %}Panel de la organización · SafeRise{% endblock %}
 {% block content %}
-  <h1>Administrador de organización</h1>
-  <p>Módulo listo. Las pantallas de este perfil van en esta carpeta.</p>
+{% set org = institution.id %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">{% endmacro %}
+<div class="org-dashboard">
+  <header class="org-heading">
+    <div>
+      <p class="org-label">{{ institution.name }}</p>
+      <h1>Panel de la organización</h1>
+    </div>
+    {% if invitation_available %}
+      <a href="#invitaciones" class="button primary">Crear invitación</a>
+    {% endif %}
+  </header>
+
+  {% if g.institutions|length > 1 %}
+    <form method="get" class="org-switch actions">
+      <label for="org-select">Organización</label>
+      <select name="organizacion" id="org-select">
+        {% for item in g.institutions %}<option value="{{ item.id }}"{% if item.id == org %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+      </select>
+      <button class="button secondary" type="submit">Cambiar</button>
+    </form>
+  {% endif %}
+
+  <dl class="org-stats" aria-label="Resumen de la organización">
+    {% for label, value, symbol in [('Accesos activos', stats.active_accesses, 'user'), ('Registros totales', stats.registrations, 'shield'), ('Recursos institucionales', resources|length, 'map'), ('Días de licencia', days_left if license_active else 0, 'lock')] %}
+      <div class="panel">
+        <span class="feature-icon">{{ icon(symbol) }}</span>
+        <dt>{{ label }}</dt><dd>{{ value }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+
+  <div class="org-grid">
+    <section class="panel org-panel" id="invitaciones">
+      <h2>Crear invitación</h2>
+      {% if invitation_available %}
+      <form method="post" action="{{ url_for('administrador_organizacion.create_invitation', organizacion=org) }}" class="form-stack">
+        {{ csrf() }}
+        <div class="org-fields">
+          <label>Vence el (UTC)
+            <input type="datetime-local" name="expires_at" max="{{ invitation_deadline }}" required>
+          </label>
+          <label>Número de usos
+            <input type="number" name="uses" value="1" min="1" max="{{ stats.seat_limit }}" required>
+          </label>
+        </div>
+        <button type="submit" class="button primary">Generar código</button>
+      </form>
+      {% else %}
+      <p>La licencia está deshabilitada.</p>
+      {% endif %}
+    </section>
+    <div class="stack">
+      <details class="panel org-panel org-disclosure">
+        <summary>Revocar invitación</summary>
+        <form method="post" action="{{ url_for('administrador_organizacion.revoke_invitation', organizacion=org) }}" class="form-stack">
+          {{ csrf() }}
+          <label>Código de invitación
+            <input name="code" maxlength="256" required autocomplete="off" spellcheck="false">
+          </label>
+          <p class="field-note">Los accesos ya canjeados se administran en la lista de miembros.</p>
+          <button type="submit" class="button danger">Revocar código</button>
+        </form>
+      </details>
+      <section class="panel org-panel" id="licencia">
+        <div class="section-header">
+          <h2>Licencia institucional</h2>
+          <span class="pill {{ 'mint' if license_active else 'pink' }}">{{ 'Vigente' if license_active else 'Sin vigencia' }}</span>
+        </div>
+        <p class="muted">{{ institution.valid_from[:10] }} al {{ institution.valid_until[:10] }} (UTC)</p>
+        <p>Accesos activos <strong>{{ stats.active_accesses }} / {{ stats.seat_limit }}</strong></p>
+        <progress class="org-usage" value="{{ stats.active_accesses }}" max="{{ stats.seat_limit }}" aria-label="Ocupación de la licencia"></progress>
+      </section>
+    </div>
+
+    <section class="panel org-panel" id="accesos">
+      <h2>Accesos de miembros</h2>
+      {% if accesses %}
+      <div class="org-table-wrap" tabindex="0" role="region" aria-label="Accesos de miembros">
+        <table class="org-table">
+          <thead><tr><th scope="col">Acceso</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+          <tbody>
+            {% for access in accesses %}
+            <tr>
+              <th scope="row">{{ access.membership_id[:8] }}</th>
+              <td>{{ access.joined_at[:10] }}</td>
+              <td>
+                {% if access.revoked_at %}<span class="pill pink">Revocado</span><small>{{ access.revoked_at[:10] }}</small>
+                {% elif license_active %}<span class="pill mint">Activo</span>
+                {% else %}<span class="pill">Sin vigencia</span>{% endif %}
+              </td>
+              <td>
+                {% if not access.revoked_at %}
+                <details>
+                  <summary>Revocar</summary>
+                  <form method="post" action="{{ url_for('administrador_organizacion.revoke_access', membership_id=access.membership_id, organizacion=org) }}">
+                    {{ csrf() }}
+                    <button class="button danger" type="submit" aria-label="Confirmar revocación del acceso {{ access.membership_id[:8] }}">Confirmar</button>
+                  </form>
+                </details>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="muted">Aún no hay accesos registrados.</p>{% endif %}
+    </section>
+
+    <section class="panel org-panel" id="recursos">
+      <h2>Recursos institucionales</h2>
+      {% if resources %}
+      <div class="org-table-wrap" tabindex="0" role="region" aria-label="Recursos institucionales">
+        <table class="org-table">
+          <thead><tr><th scope="col">Recurso</th><th scope="col">Ruta</th><th scope="col">Estado</th></tr></thead>
+          <tbody>
+            {% for resource in resources %}
+            <tr>
+              <th scope="row">
+                {% set link = resource.url|external_url %}
+                {% if link %}<a href="{{ link }}" rel="noreferrer">{{ resource.title }}</a>{% else %}{{ resource.title }}{% endif %}
+                <small>{{ kinds.get(resource.kind, resource.kind) }}</small>
+              </th>
+              <td>{{ resource.routes.title if resource.routes else '—' }}</td>
+              <td><span class="pill {{ 'mint' if resource.published else 'lilac' }}">{{ 'Publicado' if resource.published else 'Borrador' }}</span>
+                {% if not resource.published %}<small><a href="{{ url_for('administrador_organizacion.resource_form', resource_id=resource.id, organizacion=org) }}">Editar borrador</a></small>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="muted">Aún no hay recursos institucionales.</p>{% endif %}
+      <details class="org-resource-form org-disclosure">
+        <summary>Proponer recurso</summary>
+        {% if routes %}
+        <form method="post" action="{{ url_for('administrador_organizacion.resource_form', organizacion=org) }}" class="form-stack">
+          {{ csrf() }}
+          {{ resource_fields(routes, kinds) }}
+        </form>
+        {% else %}<p class="muted">Se necesita una ruta publicada para proponer recursos.</p>{% endif %}
+      </details>
+    </section>
+  </div>
+</div>
 {% endblock %}

@@ -13,7 +13,7 @@
 <body{% if request.endpoint in ('web.login', 'web.register') %} class="auth-page {{ 'registration-page' if request.endpoint == 'web.register' else 'login-page' }}"{% endif %}>
   {% set current = request.endpoint %}
   {% set signed_in = session.get('access_token') %}
-  {% set authenticating = current in ('web.login', 'web.register') %}
+  {% set authenticating = current in ('web.login', 'web.register', 'administrador.login', 'administrador_organizacion.login') %}
   <a class="skip" href="#contenido">Ir al contenido</a>
   <header class="site-header">
     {% block header %}
@@ -23,17 +23,25 @@
         <span>SafeRise<small>Tulancingo Seguro</small></span>
       </a>
       {% if signed_in and not authenticating %}
+      {% if request.blueprint != 'administrador' %}
       <nav aria-label="Navegación principal">
+        {% if g.institution %}
+          {% for label, section in [('Panel', none), ('Accesos', 'accesos'), ('Invitaciones', 'invitaciones'), ('Recursos', 'recursos'), ('Licencia', 'licencia')] %}
+          <a href="{{ url_for('administrador_organizacion.inicio', organizacion=g.institution.id, _anchor=section) }}">{{ label }}</a>
+          {% endfor %}
+        {% else %}
         {% set entries = [
             ('web.home', 'Rutas e inicio', ('web.home',)),
             ('web.questionnaire', 'Diagnóstico', ('web.questionnaire',)),
             ('web.catalog', 'Catálogo y directorio', ('web.catalog',)),
-            ('web.profile', 'Mi perfil y resultados', ('web.profile', 'web.results', 'web.latest_results', 'web.redeem'))
+            ('web.profile', 'Mi perfil y resultados', ('web.profile', 'web.results', 'web.latest_results', 'web.redeem', 'web.change_password'))
         ] %}
         {% for endpoint, label, active in entries %}
           <a href="{{ url_for(endpoint) }}"{% if current in active %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
+        {% endif %}
       </nav>
+      {% endif %}
       <div class="header-actions">
         <a class="sos" href="{{ url_for('web.help_page') }}">{{ icon('phone') }} SOS</a>
         <form method="post" action="{{ url_for('web.logout') }}">

@@ -1,0 +1,40 @@
+{% macro license_fields(item=none) %}
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <label>Nombre<input name="name" value="{{ item.name if item else '' }}" maxlength="160" required></label>
+  <div class="org-fields">
+    <label>Desde (UTC)<input type="datetime-local" name="valid_from" value="{{ item.valid_from[:16] if item else '' }}" required></label>
+    <label>Hasta (UTC)<input type="datetime-local" name="valid_until" value="{{ item.valid_until[:16] if item else '' }}" required></label>
+  </div>
+  <label>Cupo<input type="number" name="seat_limit" min="1" max="2147483647" value="{{ item.seat_limit if item else 25 }}" required></label>
+  <label class="admin-check"><input type="checkbox" name="enabled"{% if not item or item.enabled %} checked{% endif %}> Licencia habilitada</label>
+  <button class="button primary" type="submit">Guardar institución</button>
+{% endmacro %}
+<header class="admin-heading">
+  <div><h1>Instituciones y licencias</h1><p>Configura el cupo y asigna acceso a una cuenta de SafeRise.</p></div>
+</header>
+<div class="admin-columns">
+  <section class="panel" id="nueva-institucion">
+    <h2>Nueva institución</h2>
+    <form method="post" action="{{ url_for('administrador.save_institution') }}" class="form-stack">{{ license_fields() }}</form>
+  </section>
+  <section class="panel">
+    <h2>Instituciones registradas</h2>
+    {% for item in institutions %}
+    <details class="admin-record">
+      <summary><strong>{{ item.name }}</strong> <span class="pill {{ 'mint' if item.enabled else 'pink' }}">{{ 'Habilitada' if item.enabled else 'Deshabilitada' }}</span></summary>
+      <p class="field-note">{{ item.seat_limit }} lugares · {{ item.valid_from[:10] }} a {{ item.valid_until[:10] }} (UTC)</p>
+      <div class="admin-record-forms">
+        <form method="post" action="{{ url_for('administrador.save_institution', institution_id=item.id) }}" class="form-stack">{{ license_fields(item) }}</form>
+        <form method="post" action="{{ url_for('administrador.assign_institution_admin', institution_id=item.id) }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <label>Correo de la cuenta administradora<input type="email" name="email" maxlength="254" required></label>
+          <div class="actions">
+            <button class="button primary" name="action" value="assign" type="submit">Asignar acceso</button>
+            <button class="button secondary" name="action" value="remove" type="submit">Retirar acceso</button>
+          </div>
+        </form>
+      </div>
+    </details>
+    {% else %}<p class="muted">Aquí aparecerán las instituciones que registres.</p>{% endfor %}
+  </section>
+</div>

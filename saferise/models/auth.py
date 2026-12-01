@@ -20,3 +20,10 @@ def sign_in(email, password):
         params={"grant_type": "password"},
         json={"email": email, "password": password},
     )
+
+
+def change_password(token, current_password, new_password):
+    return request(
+        "PUT", "auth/v1/user", token=token,
+        json={"current_password": current_password, "password": new_password},
+    )

@@ -1,0 +1,25 @@
+<header class="admin-heading"><div><h1>Cuestionario</h1><p>Consulta preguntas y puntajes, y elige qué versión se ofrece a las usuarias.</p></div></header>
+<section class="panel">
+  <h2>Versiones registradas</h2>
+  {% for item in questionnaires %}
+    <details class="admin-record"{% if item.is_active %} open{% endif %}>
+      <summary><strong>{{ item.title }}</strong> · Versión {{ item.version }} <span class="pill {{ 'mint' if item.is_active else 'lilac' }}">{{ 'Activa' if item.is_active else 'Inactiva' }}</span></summary>
+      {% if item.scoring_mode == 'normalized_100' %}
+        <p class="field-note">El puntaje por área va de 0 a 100. Se sugieren rutas a partir de 25 puntos y la prioridad es alta a partir de 75.</p>
+      {% endif %}
+      <ol class="admin-questions">
+        {% for question in item.questions|sort(attribute='position') %}
+          <li>{{ question.question_text }}
+            <ul>{% for option in question.question_options|sort(attribute='position') %}<li>{{ option.option_text }} <span>{{ option.score }} pts</span></li>{% endfor %}</ul>
+          </li>
+        {% endfor %}
+      </ol>
+      {% if not item.is_active and item.questions %}
+      <form method="post" action="{{ url_for('administrador.activate_questionnaire', questionnaire_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit" class="button primary">Activar esta versión</button>
+      </form>
+      {% endif %}
+    </details>
+  {% else %}<p class="muted">Aún no hay cuestionarios registrados.</p>{% endfor %}
+</section>

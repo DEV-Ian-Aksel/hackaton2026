@@ -46,3 +46,22 @@ def redeem(token, code):
         token=token,
         json={"p_token": code},
     )
+
+
+def current(token, user_id):
+    memberships = request(
+        "GET", "rest/v1/institution_memberships", token=token,
+        params={
+            "select": "institution:institutions(name,enabled,valid_from,valid_until)",
+            "user_id": f"eq.{user_id}",
+            "revoked_at": "is.null",
+            "order": "joined_at.desc",
+        },
+    )
+    now = datetime.now(timezone.utc)
+    institutions = [row["institution"] for row in memberships if row["institution"]]
+    for institution in institutions:
+        start = datetime.fromisoformat(institution["valid_from"])
+        end = datetime.fromisoformat(institution["valid_until"])
+        institution["active"] = institution["enabled"] and start <= now < end
+    return institutions

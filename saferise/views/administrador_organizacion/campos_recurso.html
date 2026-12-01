@@ -1,0 +1,18 @@
+{% macro resource_fields(routes, kinds, draft=none) %}
+  <label>Título<input name="title" value="{{ draft.title if draft else '' }}" maxlength="180" required></label>
+  <div class="org-fields">
+    <label>Tipo
+      <select name="kind" required>
+        {% for key, label in kinds.items() %}<option value="{{ key }}"{% if draft and draft.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Ruta
+      <select name="route_id" required>
+        <option value="">Selecciona una ruta</option>
+        {% for route in routes %}<option value="{{ route.id }}"{% if draft and draft.route_id == route.id %} selected{% endif %}>{{ route.title }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <label>Enlace HTTPS<input type="url" name="url" value="{{ draft.url if draft else '' }}" placeholder="https://" required></label>
+  <button class="button primary" type="submit">Guardar borrador</button>
+{% endmacro %}

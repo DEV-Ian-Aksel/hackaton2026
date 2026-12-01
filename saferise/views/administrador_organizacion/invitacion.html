@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Invitación creada · SafeRise{% endblock %}
+{% block content %}
+<section class="panel org-login">
+  <h1>Invitación creada</h1>
+  <p class="lead">Copia este código para compartirlo. Solo se muestra aquí.</p>
+  <label for="invitation-code">Código de invitación</label>
+  <input id="invitation-code" value="{{ code }}" readonly>
+  <div class="actions org-invite-actions">
+    <button class="button primary" type="button" data-copy-invitation hidden>Copiar código</button>
+    <a href="{{ url_for('administrador_organizacion.inicio', organizacion=institution.id, _anchor='invitaciones') }}">Volver al panel</a>
+  </div>
+  <output data-copy-status></output>
+</section>
+{% endblock %}

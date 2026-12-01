@@ -1,7 +1,7 @@
 {% set priorities = {"high": "Alta", "medium": "Media", "low": "Baja"} %}
 <ul class="priority-list">
   {% for result in diagnosis.diagnosis_results|sort(attribute="score", reverse=true) %}
-    <li><div><strong>{{ result.category.name if result.category else "Área" }}</strong><small>Puntaje {{ result.score }}</small></div>
+    <li><div><strong>{{ result.category.name if result.category else "Área" }}</strong><small>Puntaje {{ result.score }}{% if diagnosis.engine_version == 'saferise-v2' %}/100{% endif %}</small></div>
       <span class="pill {{ {'high': 'pink', 'medium': 'lilac', 'low': 'mint'}.get(result.priority, '') }}">{{ priorities.get(result.priority, result.priority) }}</span></li>
   {% else %}<li>No hay prioridades registradas.</li>{% endfor %}
 </ul>
