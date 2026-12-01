@@ -49,7 +49,7 @@
   </header>
   <main id="contenido" class="shell" tabindex="-1">
     {% for message in get_flashed_messages() %}
-      <p class="notice" role="status">{{ message }}</p>
+      <output class="notice">{{ message }}</output>
     {% endfor %}
     {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
     {% block content %}{% endblock %}

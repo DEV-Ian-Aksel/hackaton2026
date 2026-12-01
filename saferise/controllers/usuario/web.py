@@ -8,6 +8,11 @@ from saferise.models.usuario import memberships, onboarding, profile as profiles
 
 web = Blueprint("web", __name__)
 
+LOGIN_ENDPOINT = "web.login"
+HOME_ENDPOINT = "web.home"
+LOGIN_TEMPLATE = "login.html"
+REGISTER_TEMPLATE = "register.html"
+
 PURPOSES = (
     ("empleo", "Emprender o empleo", "Autonomía económica", "work"),
     ("apoyo", "Asesoría o apoyo", "Orientación y acompañamiento", "heart"),
@@ -23,7 +28,7 @@ LOCATIONS = (
 @web.get("/")
 def landing():
     if session.get("access_token"):
-        return redirect(url_for("web.home"))
+        return redirect(url_for(HOME_ENDPOINT))
     return render_template("landing.html")
 
 
@@ -31,7 +36,7 @@ def landing():
 def home():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
     diagnosis = onboarding.diagnosis(token, session["user_id"])
     routes = onboarding.assigned_routes(token, diagnosis["id"]) if diagnosis else []
     profile = profiles.get(token, session["user_id"])
@@ -41,25 +46,25 @@ def home():
 @web.route("/ingresar", methods=["GET", "POST"])
 def login():
     if request.method == "GET" and session.get("access_token"):
-        return redirect(url_for("web.home"))
+        return redirect(url_for(HOME_ENDPOINT))
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
         if not email or not password:
-            return render_template("login.html", email=email, error="Escribe tu correo y contraseña."), 400
+            return render_template(LOGIN_TEMPLATE, email=email, error="Escribe tu correo y contraseña."), 400
 
         try:
             data = auth.sign_in(email, password)
         except SupabaseError as error:
             if error.status in (400, 401, 403):
                 message = "Revisa tus credenciales y confirma tu correo."
-                return render_template("login.html", email=email, error=message), 401
+                return render_template(LOGIN_TEMPLATE, email=email, error=message), 401
             raise
 
         start_session(data)
-        return redirect(url_for("web.home"), code=303)
+        return redirect(url_for(HOME_ENDPOINT), code=303)
 
-    return render_template("login.html")
+    return render_template(LOGIN_TEMPLATE)
 
 
 @web.route("/registro", methods=["GET", "POST"])
@@ -67,8 +72,8 @@ def register():
     options = {"purposes": PURPOSES, "locations": LOCATIONS}
     if request.method == "GET":
         if session.get("access_token"):
-            return redirect(url_for("web.home"))
-        return render_template("register.html", **options)
+            return redirect(url_for(HOME_ENDPOINT))
+        return render_template(REGISTER_TEMPLATE, **options)
 
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
@@ -82,22 +87,22 @@ def register():
     )
     if not email or len(password) < 6 or len(full_name) > 100 or invalid_choice:
         message = "Revisa los datos del formulario e inténtalo de nuevo."
-        return render_template("register.html", error=message, fields=fields, **options), 400
+        return render_template(REGISTER_TEMPLATE, error=message, fields=fields, **options), 400
 
     try:
         data = auth.sign_up(email, password, full_name, purpose=purpose, location=location)
     except SupabaseError as error:
         if error.status in (400, 422, 429):
             message = "No se pudo crear la cuenta. Revisa los datos o inténtalo más tarde."
-            return render_template("register.html", error=message, fields=fields, **options), error.status
+            return render_template(REGISTER_TEMPLATE, error=message, fields=fields, **options), error.status
         raise
 
     if data.get("access_token"):
         start_session(data)
-        return redirect(url_for("web.home"), code=303)
+        return redirect(url_for(HOME_ENDPOINT), code=303)
 
     flash("Revisa tu correo para confirmar la cuenta y después inicia sesión.")
-    return redirect(url_for("web.login"), code=303)
+    return redirect(url_for(LOGIN_ENDPOINT), code=303)
 
 
 @web.post("/salir")
@@ -110,7 +115,7 @@ def logout():
 def questionnaire():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
 
     form = onboarding.questionnaire(token)
     if not form:
@@ -142,7 +147,7 @@ def questionnaire():
 def results(diagnosis_id):
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
 
     diagnosis = onboarding.diagnosis(token, session["user_id"], diagnosis_id)
     if diagnosis is None:
@@ -155,7 +160,7 @@ def results(diagnosis_id):
 def latest_results():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
     diagnosis = onboarding.diagnosis(token, session["user_id"])
     if diagnosis is None:
         return redirect(url_for("web.questionnaire"))
@@ -166,7 +171,7 @@ def latest_results():
 def profile():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
     user_id = session["user_id"]
     details = profiles.get(token, user_id)
     diagnosis = onboarding.diagnosis(token, user_id)
@@ -195,7 +200,7 @@ def help_page():
 def catalog():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
     routes = onboarding.catalog(token)
     category = request.args.get("area", "")
     query = request.args.get("q", "").strip()
@@ -218,7 +223,7 @@ def catalog():
 def redeem():
     token = session.get("access_token")
     if not token:
-        return redirect(url_for("web.login"))
+        return redirect(url_for(LOGIN_ENDPOINT))
     if request.method == "GET":
         return render_template("usuario/redeem.html")
 
