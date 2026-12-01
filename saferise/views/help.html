@@ -11,4 +11,14 @@
   </div>
 </section>
 {% include "support.html" %}
+{% if points %}
+<section class="panel reading">
+  <h2>Puntos Violeta</h2>
+  <ul class="resource-list">
+    {% for point in points %}
+      <li><div><strong>{{ point.name }}</strong><small>{{ point.address }}</small>{% if point.hours %}<small>{{ point.hours }}</small>{% endif %}</div></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}

@@ -1,9 +1,9 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from saferise.controllers.seguridad import start_session
-from saferise.models import auth
+from saferise.models import auth, support
 from saferise.models.supabase import SupabaseError
-from saferise.models.usuario import memberships, onboarding, profile as profiles
+from saferise.models.usuario import library, memberships, onboarding, profile as profiles
 
 
 web = Blueprint("web", __name__)
@@ -12,6 +12,7 @@ LOGIN_ENDPOINT = "web.login"
 HOME_ENDPOINT = "web.home"
 LOGIN_TEMPLATE = "login.html"
 REGISTER_TEMPLATE = "register.html"
+PASSWORD_TEMPLATE = "usuario/password.html"
 
 PURPOSES = (
     ("empleo", "Emprender o empleo", "Autonomía económica", "work"),
@@ -125,6 +126,11 @@ def questionnaire():
 
     selected = {}
     if request.method == "POST":
+        if request.form.get("questionnaire_id", type=int) != form["id"]:
+            return render_template(
+                "usuario/questionnaire.html", form=form, selected=selected,
+                error="El diagnóstico se actualizó. Responde la versión que aparece abajo.",
+            ), 409
         invalid = False
         for question in form["questions"]:
             question_id = str(question["id"])
@@ -155,7 +161,7 @@ def results(diagnosis_id):
     if diagnosis is None:
         return render_template("status.html", message="Diagnóstico no disponible."), 404
     routes = onboarding.assigned_routes(token, diagnosis_id)
-    return render_template("usuario/results.html", diagnosis=diagnosis, routes=routes)
+    return render_template("usuario/results.html", diagnosis=diagnosis, routes=routes, **library_status(token))
 
 
 @web.get("/mis-rutas")
@@ -177,6 +183,7 @@ def profile():
     user_id = session["user_id"]
     details = profiles.get(token, user_id)
     diagnosis = onboarding.diagnosis(token, user_id)
+    history = onboarding.diagnosis_history(token, user_id)
     if request.method == "POST":
         fields = {field: request.form.get(field, "").strip() for field in ("full_name", "occupation", "education_level")}
         if details is None or any(len(value) > 100 for value in fields.values()):
@@ -185,17 +192,47 @@ def profile():
             updated = profiles.update(token, user_id, fields)
         if not updated:
             return render_template(
-                "usuario/profile.html", details={**(details or {}), **fields}, diagnosis=diagnosis,
+                "usuario/profile.html", details={**(details or {}), **fields}, diagnosis=diagnosis, history=history,
                 error="No se pudieron guardar los datos. Revisa los campos.",
             ), 400
         flash("Tu perfil se actualizó.")
         return redirect(url_for("web.profile"), code=303)
-    return render_template("usuario/profile.html", details=details, diagnosis=diagnosis)
+    return render_template("usuario/profile.html", details=details, diagnosis=diagnosis, history=history)
+
+
+@web.route("/perfil/contrasena", methods=["GET", "POST"])
+def change_password():
+    token = session.get("access_token")
+    if not token:
+        return redirect(url_for(LOGIN_ENDPOINT))
+    if request.method == "GET":
+        return render_template(PASSWORD_TEMPLATE)
+
+    current = request.form.get("current_password", "")
+    new = request.form.get("new_password", "")
+    confirmation = request.form.get("confirmation", "")
+    if not current or len(new) < 8 or new != confirmation or current == new:
+        message = "Escribe tu contraseña actual y confirma una nueva de al menos ocho caracteres."
+        return render_template(PASSWORD_TEMPLATE, error=message), 400
+    try:
+        auth.change_password(token, current, new)
+    except SupabaseError as error:
+        if error.status in (400, 403, 422, 429):
+            message = "No se pudo cambiar la contraseña. Revisa la actual o vuelve a iniciar sesión e inténtalo de nuevo."
+            return render_template(PASSWORD_TEMPLATE, error=message), error.status
+        raise
+    session.clear()
+    flash("Contraseña actualizada. Ingresa con tu nueva contraseña.")
+    return redirect(url_for(LOGIN_ENDPOINT), code=303)
 
 
 @web.get("/apoyo")
 def help_page():
-    return render_template("help.html")
+    try:
+        points = support.violet_points()
+    except SupabaseError:
+        points = None
+    return render_template("help.html", points=points)
 
 
 @web.get("/catalogo")
@@ -218,7 +255,65 @@ def catalog():
                 *(resource["title"] for resource in route["resources"]),
             ])
         ]
-    return render_template("usuario/catalog.html", routes=routes, categories=categories, category=category, query=query)
+    return render_template(
+        "usuario/catalog.html", routes=routes, categories=categories, category=category, query=query,
+        **library_status(token),
+    )
+
+
+def library_status(token):
+    return {
+        "saved_ids": {row["resource"]["id"] for row in library.saved_resources(token)},
+        "completed_ids": {row["route"]["id"] for row in library.completed_routes(token)},
+    }
+
+
+@web.get("/mi-lista")
+def my_library():
+    token = session.get("access_token")
+    if not token:
+        return redirect(url_for(LOGIN_ENDPOINT))
+    return render_template(
+        "usuario/library.html", saved=library.saved_resources(token), completed=library.completed_routes(token),
+    )
+
+
+@web.post("/mi-lista/<any(recurso,ruta):kind>/<int:item_id>")
+def change_library(kind, item_id):
+    token = session.get("access_token")
+    if not token:
+        return redirect(url_for(LOGIN_ENDPOINT), code=303)
+    action = request.form.get("action")
+    if action not in ("add", "remove"):
+        return redirect(url_for("web.my_library"), code=303)
+
+    if kind == "recurso":
+        table, column = library.SAVED_RESOURCES, "resource_id"
+        message = "Recurso guardado." if action == "add" else "Recurso quitado de tu lista."
+    else:
+        table, column = library.COMPLETED_ROUTES, "route_id"
+        message = "Ruta marcada como completada." if action == "add" else "Avance de la ruta restablecido."
+
+    try:
+        library.set_entry(token, table, column, item_id, action == "add")
+    except SupabaseError as error:
+        if error.status not in (400, 403, 404, 409):
+            raise
+        flash("Este recurso o ruta ya no está disponible.")
+        route_id = None
+    else:
+        flash(message)
+        route_id = request.form.get("route_id", type=int)
+
+    source = request.form.get("source")
+    anchor = f"ruta-{route_id}" if route_id is not None else None
+    if source == "web.catalog":
+        target = url_for("web.catalog", q=request.form.get("q") or None, area=request.form.get("area") or None, _anchor=anchor)
+    elif source == "web.results" and (diagnosis_id := request.form.get("diagnosis_id", type=int)) is not None and diagnosis_id > 0:
+        target = url_for("web.results", diagnosis_id=diagnosis_id, _anchor=anchor)
+    else:
+        target = url_for("web.my_library")
+    return redirect(target, code=303)
 
 
 @web.route("/membresia", methods=["GET", "POST"])
@@ -227,17 +322,23 @@ def redeem():
     if not token:
         return redirect(url_for(LOGIN_ENDPOINT))
     if request.method == "GET":
-        return render_template("usuario/redeem.html")
+        return render_memberships(token)
 
     code = request.form.get("code", "").strip()
-    if not code:
-        return render_template("usuario/redeem.html", error="Escribe tu código institucional."), 400
+    if not code or len(code) > 256:
+        return render_memberships(token, "Escribe un código institucional válido."), 400
     try:
         memberships.redeem(token, code)
     except SupabaseError as error:
         if error.status in (400, 403, 409):
             message = "No se pudo activar la membresía. Verifica el código con tu institución."
-            return render_template("usuario/redeem.html", error=message), error.status
+            return render_memberships(token, message), error.status
         raise
     flash("Membresía activada. Ya puedes consultar los recursos disponibles.")
     return redirect(url_for("usuario_organizacion.inicio"), code=303)
+
+
+def render_memberships(token, error=None):
+    return render_template(
+        "usuario/redeem.html", institutions=memberships.current(token, session["user_id"]), error=error,
+    )

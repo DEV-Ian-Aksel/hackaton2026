@@ -3,6 +3,7 @@
 {% block content %}
 <form method="post" data-questionnaire>
 <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+<input type="hidden" name="questionnaire_id" value="{{ form.id }}">
 <section class="title-strip diagnosis-title">
   <h1>{{ form.title }}</h1>
   <div class="progress-row" data-progress hidden>

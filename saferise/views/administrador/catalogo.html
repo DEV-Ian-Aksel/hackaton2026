@@ -1,0 +1,63 @@
+{% macro route_fields(item=none) %}
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <label>Título<input name="title" maxlength="180" value="{{ item.title if item else '' }}" required></label>
+  <label>Área
+    <select name="category_id" required>
+      <option value="">Selecciona un área</option>
+      {% for category in categories %}<option value="{{ category.id }}"{% if item and item.category_id == category.id %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Descripción<textarea name="description" rows="3" maxlength="1200">{{ item.description or '' if item else '' }}</textarea></label>
+  <label class="admin-check"><input type="checkbox" name="published"{% if item and item.published %} checked{% endif %}> Ruta publicada</label>
+  <button class="button primary" type="submit">Guardar ruta</button>
+{% endmacro %}
+<header class="admin-heading"><div><h1>Rutas y recursos</h1><p>Gestiona lo que aparece en el catálogo y revisa propuestas institucionales.</p></div></header>
+<div class="admin-columns">
+  <section class="panel">
+    <h2>Rutas</h2>
+    <details class="admin-record">
+      <summary>Nueva ruta</summary>
+      <form method="post" action="{{ url_for('administrador.save_route') }}" class="form-stack">{{ route_fields() }}</form>
+    </details>
+    {% for route in routes %}
+      <details class="admin-record">
+        <summary><strong>{{ route.title }}</strong> <span class="pill {{ 'mint' if route.published else 'lilac' }}">{{ 'Publicada' if route.published else 'Borrador' }}</span></summary>
+        <form method="post" action="{{ url_for('administrador.save_route', route_id=route.id) }}" class="form-stack">{{ route_fields(route) }}</form>
+      </details>
+    {% endfor %}
+  </section>
+  <section class="panel" id="recursos">
+    <h2>Recursos</h2>
+    {% if routes %}
+      <details class="admin-record">
+        <summary>Nuevo recurso del catálogo</summary>
+        <form method="post" action="{{ url_for('administrador.create_resource') }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <label>Título<input name="title" maxlength="180" required></label>
+          <label>Ruta<select name="route_id" required>{% for route in routes %}<option value="{{ route.id }}">{{ route.title }}</option>{% endfor %}</select></label>
+          <label>Tipo<select name="kind" required>{% for key, label in kinds.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+          <label>Enlace HTTPS<input type="url" name="url" maxlength="2048" required></label>
+          <label class="admin-check"><input type="checkbox" name="published"> Publicar recurso</label>
+          <button class="button primary" type="submit">Guardar recurso</button>
+        </form>
+      </details>
+    {% endif %}
+    <ul class="resource-list admin-list">
+      {% for item in resources %}
+      <li>
+        <div>
+          {% set link = item.url|external_url %}
+          {% if link %}<a href="{{ link }}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}
+          <small>{{ kinds.get(item.kind, item.kind) }} · {{ item.institutions.name if item.institutions else 'Catálogo general' }}</small>
+        </div>
+        <span class="pill {{ 'mint' if item.published else 'lilac' }}">{{ 'Publicado' if item.published else 'Borrador' }}</span>
+        <form method="post" action="{{ url_for('administrador.publish_resource', resource_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="button secondary" name="action" value="{{ 'unpublish' if item.published else 'publish' }}">{{ 'Pasar a borrador' if item.published else 'Publicar' }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if not resources %}<p class="muted">Aún no hay recursos registrados.</p>{% endif %}
+  </section>
+</div>

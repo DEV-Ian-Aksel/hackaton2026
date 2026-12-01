@@ -7,6 +7,7 @@
       <div>
         <h1>{{ 'Hola, ' ~ profile.full_name if profile and profile.full_name else 'Bienvenida a SafeRise' }}</h1>
       </div>
+      <a href="{{ url_for('web.my_library') }}">Mi lista {{ icon('arrow') }}</a>
     </section>
     <section class="panel dashboard-routes">
       <div class="section-header"><h2>Tus rutas</h2>{% if routes or not diagnosis %}<a href="{{ url_for('web.catalog') }}">Ver catálogo {{ icon('arrow') }}</a>{% endif %}</div>

@@ -1,3 +1,5 @@
+{% from "usuario/library_actions.html" import library_action %}
+{% set result_id = diagnosis.id if diagnosis is defined else none %}
 {% for route in routes %}
   <article class="route" id="ruta-{{ route.id }}">
     {% set category_name = route.category.name if route.category else '' %}
@@ -20,11 +22,20 @@
             {% if link %}<a href="{{ link }}" rel="noreferrer">{{ resource.title }} {{ icon('arrow') }}</a>
             {% else %}<span>{{ resource.title }}</span>{% endif %}
             {% if resource.institution_id %}<small class="pill mint">Institucional</small>{% endif %}
+            {% set saved = resource.id in saved_ids %}
+            {{ library_action('recurso', resource.id, saved, 'Quitar de mi lista' if saved else 'Guardar', route.id, result_id) }}
           </li>
         {% endfor %}
       </ul>
     {% elif request.endpoint == 'web.catalog' %}
       <p class="route-empty">Sin recursos disponibles por ahora.</p>
+    {% endif %}
+    {% if route.resources or route.id in completed_ids %}
+      {% set done = route.id in completed_ids %}
+      <div class="actions route-progress">
+        {% if done %}<span class="pill mint">Completada</span>{% endif %}
+        {{ library_action('ruta', route.id, done, 'Desmarcar' if done else 'Marcar como completada', route.id, result_id) }}
+      </div>
     {% endif %}
   </article>
 {% endfor %}

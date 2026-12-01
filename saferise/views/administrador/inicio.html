@@ -1,6 +1,50 @@
 {% extends "base.html" %}
-{% block title %}Administrador | SafeRise{% endblock %}
+{% block title %}Administración general · SafeRise{% endblock %}
 {% block content %}
-  <h1>Administrador</h1>
-  <p>Módulo listo. Las pantallas de este perfil van en esta carpeta.</p>
+<div class="admin-layout">
+  <aside class="panel admin-sidebar">
+    <strong>Administración</strong>
+    <nav aria-label="Administración general">
+      {% for key, label, symbol in sections %}
+        {% set href = url_for('administrador.inicio') if key == 'resumen' else url_for('administrador.section', page=key) %}
+        <a href="{{ href }}"{% if key == page %} aria-current="page"{% endif %}>{{ icon(symbol) }} {{ label }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="admin-content">
+    {% if page == 'resumen' %}
+      <header class="admin-heading">
+        <div><h1>Panel general</h1><p>Consulta el estado de SafeRise y gestiona el acceso institucional.</p></div>
+        <a class="button primary" href="{{ url_for('administrador.section', page='instituciones', _anchor='nueva-institucion') }}">Nueva institución</a>
+      </header>
+      <dl class="admin-stats">
+        {% for label, value, symbol in [('Cuentas registradas', stats.accounts, 'user'), ('Diagnósticos realizados', stats.diagnoses, 'heart'), ('Instituciones', stats.institutions, 'shield'), ('Rutas publicadas', stats.published_routes, 'map')] %}
+          <div class="panel"><dt><span class="feature-icon">{{ icon(symbol) }}</span>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      <div class="admin-columns">
+        <section class="panel">
+          <h2>Recursos por revisar</h2>
+          <p>{{ stats.pending_resources }} borradores de organizaciones</p>
+          <a href="{{ url_for('administrador.section', page='catalogo', _anchor='recursos') }}">Revisar recursos {{ icon('arrow') }}</a>
+        </section>
+        <section class="panel">
+          <h2>Administración institucional</h2>
+          <p>{{ stats.institution_admins }} cuentas con acceso</p>
+          <a href="{{ url_for('administrador.section', page='instituciones') }}">Gestionar instituciones {{ icon('arrow') }}</a>
+        </section>
+      </div>
+    {% elif page == 'instituciones' %}
+      {% include "administrador/instituciones.html" %}
+    {% elif page == 'catalogo' %}
+      {% include "administrador/catalogo.html" %}
+    {% elif page == 'puntos' %}
+      {% include "administrador/puntos.html" %}
+    {% elif page == 'cuestionario' %}
+      {% include "administrador/cuestionario.html" %}
+    {% else %}
+      {% include "administrador/auditoria.html" %}
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

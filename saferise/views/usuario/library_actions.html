@@ -1,0 +1,14 @@
+{% macro library_action(kind, item_id, active, label, route_id=none, diagnosis_id=none) %}
+<form method="post" action="{{ url_for('web.change_library', kind=kind, item_id=item_id) }}" class="library-action">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <input type="hidden" name="action" value="{{ 'remove' if active else 'add' }}">
+  <input type="hidden" name="source" value="{{ request.endpoint }}">
+  {% if route_id is not none %}<input type="hidden" name="route_id" value="{{ route_id }}">{% endif %}
+  {% if diagnosis_id is not none %}<input type="hidden" name="diagnosis_id" value="{{ diagnosis_id }}">{% endif %}
+  {% if request.endpoint == 'web.catalog' %}
+    <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+    <input type="hidden" name="area" value="{{ request.args.get('area', '') }}">
+  {% endif %}
+  <button type="submit" class="button secondary">{{ label }}</button>
+</form>
+{% endmacro %}
