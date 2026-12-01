@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "administrador_organizacion/campos_recurso.html" import resource_fields %}
+{% block title %}Editar borrador · SafeRise{% endblock %}
+{% block content %}
+<section class="panel org-login">
+  <h1>Editar borrador</h1>
+  {% if routes %}
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      {{ resource_fields(routes, kinds, draft) }}
+    </form>
+  {% else %}
+    <p>Se necesita una ruta publicada para guardar el borrador.</p>
+  {% endif %}
+  <p><a href="{{ url_for('administrador_organizacion.inicio', organizacion=g.institution.id, _anchor='recursos') }}">Volver a recursos</a></p>
+</section>
+{% endblock %}

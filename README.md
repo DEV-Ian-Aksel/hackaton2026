@@ -22,7 +22,7 @@ profesional, emprendimiento e igualdad laboral.
 
 - `usuario` es el usuario normal: cuestionario, diagnóstico, catálogo y membresía.
 - `usuario_organizacion` es el usuario de una organización. Arranca en `/usuario-organizacion`.
-- `administrador_organizacion` es el administrador de una organización. Arranca en `/administrador-organizacion`.
+- `administrador_organizacion` administra invitaciones, accesos, borradores de recursos y la consulta de la licencia. Abre `/administrador-organizacion/` con una cuenta de Supabase asignada en `institution_admins`. Los vencimientos de invitación se ingresan en UTC.
 - `administrador` es el administrador de la plataforma. Arranca en `/administrador`.
 
 El ingreso, el registro, la sesión y Supabase quedan en la raíz de esas carpetas porque los usan todos los perfiles. El guardado del cuestionario llama a `submit_saferise_onboarding`, que calcula el diagnóstico y asigna rutas en la base de datos.

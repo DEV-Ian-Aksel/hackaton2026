@@ -8,6 +8,22 @@ document.querySelectorAll('[data-show-password]').forEach((button) => {
   });
 });
 
+const copyInvitation = document.querySelector('[data-copy-invitation]');
+if (copyInvitation && navigator.clipboard) {
+  copyInvitation.hidden = false;
+  copyInvitation.addEventListener('click', async () => {
+    const code = document.querySelector('#invitation-code');
+    const status = document.querySelector('[data-copy-status]');
+    try {
+      await navigator.clipboard.writeText(code.value);
+      status.textContent = 'Código copiado.';
+    } catch {
+      code.select();
+      status.textContent = 'Copia el código seleccionado.';
+    }
+  });
+}
+
 const form = document.querySelector('[data-questionnaire]');
 if (form) {
   const questions = [...form.querySelectorAll('[data-question]')];

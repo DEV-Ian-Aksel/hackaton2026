@@ -368,3 +368,37 @@ progress::-moz-progress-bar { border-radius: 1rem; background: linear-gradient(9
   .landing .support-links { grid-template-columns: minmax(0, 1fr); }
   .landing-services .panel { min-height: 0; }
 }
+
+.org-dashboard { display: grid; gap: 1rem; }
+.org-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-block: .5rem; }
+.org-heading h1 { margin: 0; }
+.org-label { color: var(--muted); font-size: .88rem; margin-bottom: .35rem; }
+.org-switch select { width: auto; max-width: 100%; }
+.org-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: 0; }
+.org-stats .panel { display: grid; gap: .25rem; }
+.org-stats .feature-icon { width: 1.9rem; height: 1.9rem; }
+.org-stats dt { color: var(--muted); font-size: .85rem; }
+.org-stats dd { margin: 0; font-size: 1.65rem; line-height: 1.2; font-weight: 750; grid-row: 2; }
+.org-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .85rem; }
+.org-panel { scroll-margin-top: 1rem; }
+.org-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.org-usage { width: 100%; height: .55rem; }
+.org-table-wrap { overflow-x: auto; }
+.org-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
+.org-table th, .org-table td { padding: .6rem .45rem; border-bottom: 1px solid var(--line); }
+.org-table thead th { color: var(--muted); font-size: .77rem; }
+.org-table small { display: block; margin-top: .2rem; color: var(--muted); }
+.org-resource-form { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.org-disclosure > summary { cursor: pointer; font-weight: 650; }
+.org-disclosure[open] > summary { margin-bottom: .75rem; }
+.org-login { max-width: 29rem; margin: clamp(1rem, 5vw, 3.5rem) auto; padding: clamp(1.25rem, 4vw, 2rem); }
+.org-login .brand-logo { display: block; margin: 0 auto .8rem; }
+.org-login .password-field { margin-top: -.45rem; }
+.org-invite-actions { margin-top: .8rem; }
+@media (max-width: 850px) {
+  .org-grid { grid-template-columns: minmax(0, 1fr); }
+  .org-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .org-fields { grid-template-columns: minmax(0, 1fr); }
+}

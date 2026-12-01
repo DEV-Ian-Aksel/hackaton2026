@@ -24,6 +24,6 @@ def request(method, path, *, token=None, headers=None, **kwargs):
         )
         if not 200 <= response.status_code < 300:
             raise SupabaseError(response.status_code)
-        return response.json()
+        return response.json() if response.content else None
     except (requests.RequestException, ValueError) as error:
         raise SupabaseError() from error
