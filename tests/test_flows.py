@@ -1,5 +1,6 @@
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
+import json
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
@@ -271,7 +272,7 @@ class RoleFlows(TestCase):
         self.assertEqual(self.login("global", ADMIN + "/ingresar").location, ADMIN + "/")
         records = {
             "institutions": [self.institution], "routes": [self.route], "resources": [self.resource],
-            "diagnosis_categories": [{"id": 1, "name": "Trabajo"}], "questionnaires": [self.questionnaire],
+            "diagnosis_categories": [{"id": 1, "name": "Trabajo", "is_active": True}], "questionnaires": [self.questionnaire],
             "violet_points": [{"id": 1, "name": "Punto", "address": "Dirección", "hours": "", "published": True}],
             "saferise_admin_events": [],
         }
@@ -298,12 +299,21 @@ class RoleFlows(TestCase):
             ("/recursos", {"title": "Guía", "kind": "guide", "route_id": 10, "url": "https://example.org"}),
             ("/recursos/9/publicacion", {"action": "publish"}), ("/recursos/9/publicacion", {"action": "unpublish"}),
             ("/puntos", point_fields), ("/puntos/1", point_fields), ("/cuestionario/3/activar", {}),
+            ("/cuestionario/3/desactivar", {}),
         )
         for path, fields in actions:
             with self.subTest(path=path):
                 self.assertEqual(self.post(ADMIN + path, **fields).status_code, 303)
         self.assertEqual(save.call_count, 9)
-        rpc.assert_called_with("global-token", "saferise_admin_activate_questionnaire", p_questionnaire=3)
+        self.assertIn("saferise_admin_activate_questionnaire", [call.args[1] for call in rpc.call_args_list])
+        questions = [{"category_id": 1, "text": "¿Qué necesitas?", "required": True, "options": [
+            {"text": "No por ahora", "score": 0}, {"text": "Me interesa", "score": 1},
+        ]}]
+        self.assertEqual(self.post(ADMIN + "/cuestionario/guardar", title="Nueva versión", description="", questions_json=json.dumps(questions)).status_code, 303)
+        self.assertEqual(self.post(ADMIN + "/cuestionario/areas", name="Seguridad", is_active="on").status_code, 303)
+        self.assertEqual(self.post(ADMIN + "/cuestionario/areas", category_id=1, name="Trabajo", is_active="on").status_code, 303)
+        self.assertEqual(rpc.call_args_list[-3].args[1], "saferise_admin_save_questionnaire")
+        self.assertEqual(rpc.call_args_list[-2].kwargs["p_enabled"], True)
         self.assertEqual(self.post("/salir").location, ADMIN + "/ingresar")
         self.assertEqual(self.client.get(ADMIN + "/").location, ADMIN + "/ingresar")
 

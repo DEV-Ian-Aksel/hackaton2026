@@ -27,6 +27,12 @@
 .admin-list small { display: block; }
 .admin-questions > li { margin-bottom: .75rem; }
 .admin-questions ul span { color: var(--muted); }
+.admin-category-list, .admin-category-form { display: grid; gap: .65rem; }
+.admin-category-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-top: .8rem; }
+.admin-category-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: .7rem; border: 1px solid var(--line); border-radius: .8rem; }
+.admin-category-form .admin-active-toggle { display: flex; align-items: center; gap: .4rem; grid-column: 1; }
+.admin-edit-questionnaire { margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+.admin-content code { overflow-wrap: anywhere; }
 .admin-table-caption { text-align: left; font-weight: 650; padding: .55rem .45rem; }
 @media (max-width: 850px) {
   .admin-layout, .admin-columns { grid-template-columns: minmax(0, 1fr); }

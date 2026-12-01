@@ -80,11 +80,25 @@ def section(page):
     elif page == "puntos":
         context["points"] = dashboard.rows(token, "violet_points", "id,name,address,hours,published", order="name,id")
     elif page == "cuestionario":
-        context["questionnaires"] = dashboard.rows(
+        questionnaires = dashboard.rows(
             token, "questionnaires",
-            "id,title,version,is_active,scoring_mode,questions(id,position,question_text,question_options(position,option_text,score))",
+            "id,title,description,version,is_active,scoring_mode,questions(id,position,category_id,question_text,is_required,question_options(position,option_text,score))",
             order="is_active.desc,version.desc,id.desc",
         )
+        context["categories"] = dashboard.rows(token, "diagnosis_categories", "id,name,is_active", order="name,id")
+        for item in questionnaires:
+            item["editor_questions"] = [
+                {
+                    "category_id": question.get("category_id"), "text": question["question_text"],
+                    "required": question.get("is_required", True),
+                    "options": [
+                        {"text": option["option_text"], "score": option["score"]}
+                        for option in sorted(question.get("question_options", []), key=lambda row: row["position"])
+                    ],
+                }
+                for question in sorted(item.get("questions", []), key=lambda row: row["position"])
+            ]
+        context["questionnaires"] = questionnaires
     else:
         context["events"] = dashboard.rows(token, "saferise_admin_events", "id,actor_id,entity,entity_id,operation,occurred_at", order="id.desc", limit=50)
     return render_template("administrador/inicio.html", page=page, sections=SECTIONS, **context)
@@ -195,3 +209,56 @@ def activate_questionnaire(questionnaire_id):
     return submit("cuestionario", lambda: dashboard.rpc(
         g.admin_token, "saferise_admin_activate_questionnaire", p_questionnaire=questionnaire_id,
     ), "Cuestionario activado.")
+
+
+@administrador.post("/cuestionario/<int:questionnaire_id>/desactivar")
+def deactivate_questionnaire(questionnaire_id):
+    return submit("cuestionario", lambda: dashboard.rpc(
+        g.admin_token, "saferise_admin_deactivate_questionnaire", p_questionnaire=questionnaire_id,
+    ), "Cuestionario desactivado.")
+
+
+@administrador.post("/cuestionario/guardar")
+def save_questionnaire():
+    import json
+
+    questionnaire_id = request.form.get("questionnaire_id", type=int)
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    try:
+        questions = json.loads(request.form.get("questions_json", ""))
+        if (not title or len(title) > 180 or len(description) > 1200
+                or not isinstance(questions, list) or not 1 <= len(questions) <= 100):
+            raise ValueError
+        for question in questions:
+            if (not isinstance(question, dict) or not isinstance(question.get("category_id"), int)
+                    or not isinstance(question.get("text"), str) or not question["text"].strip()
+                    or not isinstance(question.get("options"), list) or len(question["options"]) < 2):
+                raise ValueError
+            for option in question["options"]:
+                if (not isinstance(option, dict) or not isinstance(option.get("text"), str)
+                        or not option["text"].strip() or option.get("score") not in (0, 1, 2)):
+                    raise ValueError
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return feedback("cuestionario", "Revisa los datos y el formato JSON de preguntas y opciones.")
+    return submit("cuestionario", lambda: dashboard.rpc(
+        g.admin_token, "saferise_admin_save_questionnaire",
+        p_questionnaire=questionnaire_id, p_title=title, p_description=description,
+        p_questions=questions,
+    ), "Cuestionario guardado como borrador. Actívalo cuando esté listo.")
+
+
+@administrador.post("/cuestionario/areas")
+def save_diagnosis_category():
+    category_id = request.form.get("category_id", type=int)
+    name = request.form.get("name", "").strip()
+    if not name or len(name) > 100:
+        return feedback("cuestionario", "Escribe un nombre de área de hasta 100 caracteres.")
+    action = request.form.get("action", "save")
+    if action != "save":
+        return feedback("cuestionario", "Acción de área inválida.")
+    enabled = "is_active" in request.form or category_id is None
+    return submit("cuestionario", lambda: dashboard.rpc(
+        g.admin_token, "saferise_admin_save_category", p_category=category_id, p_name=name,
+        p_enabled=enabled,
+    ), "Área temática guardada.")
