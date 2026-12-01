@@ -1,13 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Membresía institucional | SafeRise{% endblock %}
+{% block title %}Membresía institucional · SafeRise{% endblock %}
 {% block content %}
-  <h1>Membresía institucional</h1>
-  <p>Ingresa el código que te compartió tu institución para habilitar sus recursos.</p>
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <p><label>Código institucional
-      <input type="text" name="code" autocomplete="off" spellcheck="false" required>
-    </label></p>
-    <button type="submit">Canjear código</button>
-  </form>
+<div class="task-layout">
+  <section class="panel auth-panel">
+    <h1>Activa tu membresía</h1>
+    <p class="lead">Canjea el código de tu escuela, empresa u organización para consultar sus recursos.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <label>Código institucional
+        <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      </label>
+      <button type="submit" class="button primary">Canjear código {{ icon('arrow') }}</button>
+    </form>
+    <p><a href="{{ url_for('web.catalog') }}">Volver al catálogo</a></p>
+  </section>
+</div>
 {% endblock %}

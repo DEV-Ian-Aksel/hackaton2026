@@ -1,18 +1,30 @@
 {% for route in routes %}
-  <section class="route">
+  <article class="route" id="ruta-{{ route.id }}">
+    {% set category_name = route.category.name if route.category else '' %}
+    {% if request.endpoint == 'web.catalog' %}
+      {% set theme = category_name|lower %}
+      {% set cover = 'emprendimiento' if 'emprendimiento' in theme else 'mentoria' if 'networking' in theme or 'profesional' in theme else 'igualdad' if 'igualdad' in theme else 'apoyo' %}
+      <div class="route-cover cover-{{ cover }}">
+        {% if category_name %}<span class="pill {{ loop.cycle('lilac', 'mint', 'pink') }}">{{ category_name }}</span>{% endif %}
+      </div>
+    {% elif category_name %}
+      <span class="pill {{ loop.cycle('lilac', 'mint', 'pink') }}">{{ category_name }}</span>
+    {% endif %}
     <h3>{{ route.title }}</h3>
     {% if route.description %}<p>{{ route.description }}</p>{% endif %}
     {% if route.resources %}
-      <ul>
+      <ul class="resource-list">
         {% for resource in route.resources %}
           {% set link = resource.url|external_url %}
           <li>
-            {% if link %}<a href="{{ link }}">{{ resource.title }}</a>
-            {% else %}{{ resource.title }}{% endif %}
-            {% if resource.institution_id %}<small> · Institucional</small>{% endif %}
+            {% if link %}<a href="{{ link }}" rel="noreferrer">{{ resource.title }} {{ icon('arrow') }}</a>
+            {% else %}<span>{{ resource.title }}</span>{% endif %}
+            {% if resource.institution_id %}<small class="pill mint">Institucional</small>{% endif %}
           </li>
         {% endfor %}
       </ul>
+    {% elif request.endpoint == 'web.catalog' %}
+      <p class="route-empty">Sin recursos disponibles por ahora.</p>
     {% endif %}
-  </section>
+  </article>
 {% endfor %}

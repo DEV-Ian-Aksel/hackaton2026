@@ -1,9 +1,9 @@
 import os
+from hashlib import sha256
+from pathlib import Path
 
-from flask import Flask
 from dotenv import load_dotenv
-
-
+from flask import Flask
 
 from saferise.controllers.administrador.web import administrador
 from saferise.controllers.administrador_organizacion.web import administrador_organizacion
@@ -11,10 +11,8 @@ from saferise.controllers.seguridad import register_shared
 from saferise.controllers.usuario.web import web
 from saferise.controllers.usuario_organizacion.web import usuario_organizacion
 
-load_dotenv()  # Carga las variables de tu archivo .env
-
-
 def create_app(config=None):
+    load_dotenv()
     app = Flask(
         __name__,
         template_folder="saferise/views",
@@ -30,6 +28,9 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
+    stylesheet = Path(app.static_folder) / "styles.css"
+    app.jinja_env.globals["styles_version"] = sha256(stylesheet.read_bytes()).hexdigest()[:12]
+
     for name in ("SECRET_KEY", "SUPABASE_URL", "SUPABASE_KEY"):
         if not app.config[name]:
             variable = "FLASK_SECRET_KEY" if name == "SECRET_KEY" else name
@@ -43,7 +44,5 @@ def create_app(config=None):
     return app
 
 
-app = create_app()
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    create_app().run()

@@ -1,28 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Mis rutas | SafeRise{% endblock %}
+{% block title %}Mis resultados · SafeRise{% endblock %}
 {% block content %}
+<section class="title-strip">
   <h1>Mi perfil de necesidades</h1>
-  {% if diagnosis.diagnosis_results %}
-    {% set priorities = {"high": "Alta", "medium": "Media", "low": "Baja"} %}
-    <table>
-      <thead><tr><th scope="col">Área</th><th scope="col">Puntaje</th><th scope="col">Prioridad</th></tr></thead>
-      <tbody>
-        {% for result in diagnosis.diagnosis_results|sort(attribute="score", reverse=true) %}
-          <tr>
-            <th scope="row">{{ result.category.name if result.category else "Área" }}</th>
-            <td>{{ result.score }}</td>
-            <td>{{ priorities.get(result.priority, result.priority) }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% endif %}
-  <h2>Mis rutas recomendadas</h2>
-  {% if routes %}
-    {% include "usuario/route_list.html" %}
-  {% else %}
-    <p>No hay rutas asignadas para este diagnóstico.</p>
-  {% endif %}
-  <p><a href="{{ url_for('web.catalog') }}">Explorar el catálogo</a></p>
-  <p><a href="{{ url_for('web.questionnaire') }}">Responder de nuevo</a></p>
+</section>
+<div class="split">
+  <section class="panel">
+    <div class="section-header"><h2>Mis rutas recomendadas</h2></div>
+    {% if routes %}{% include "usuario/route_list.html" %}
+    {% else %}<p class="muted">Puedes conocer las rutas disponibles en el catálogo.</p>{% endif %}
+    <a class="button secondary" href="{{ url_for('web.catalog') }}">Explorar catálogo {{ icon('arrow') }}</a>
+  </section>
+  <div class="stack">
+    <section class="panel results-priorities">
+      <div class="section-header"><h2>{{ icon('heart') }} Prioridad por área</h2></div>
+      {% include "usuario/priorities.html" %}
+      <a class="button secondary" href="{{ url_for('web.questionnaire') }}">Responder de nuevo</a>
+    </section>
+    <a class="button secondary" href="{{ url_for('web.profile') }}">{{ icon('user') }} Volver a mi perfil</a>
+  </div>
+</div>
 {% endblock %}

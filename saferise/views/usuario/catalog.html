@@ -1,10 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Catálogo | SafeRise{% endblock %}
+{% block title %}Catálogo y directorio · SafeRise{% endblock %}
 {% block content %}
-  <h1>Catálogo de rutas</h1>
-  {% if routes %}
-    {% include "usuario/route_list.html" %}
-  {% else %}
-    <p>Aún no hay rutas publicadas.</p>
-  {% endif %}
+<section class="title-strip">
+  <h1>Catálogo y directorio</h1>
+</section>
+<div class="catalog-layout">
+  <aside class="stack">
+    <section class="panel">
+      <h2>Filtrar rutas</h2>
+      <form method="get" class="form-stack">
+        <label>Buscar
+          <input type="search" name="q" value="{{ query }}" placeholder="Nombre o tema">
+        </label>
+        <fieldset class="area-filter">
+          <legend>Categorías principales</legend>
+          <div>
+            <label><input type="radio" name="area" value=""{% if not category %} checked{% endif %}><span>Todas</span></label>
+            {% for name in categories %}
+              <label><input type="radio" name="area" value="{{ name }}"{% if category == name %} checked{% endif %}><span>{{ name }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button type="submit" class="button primary">{{ icon('search') }} Buscar</button>
+        {% if query or category %}<a href="{{ url_for('web.catalog') }}">Limpiar filtros</a>{% endif %}
+      </form>
+    </section>
+  </aside>
+  <section aria-label="Rutas disponibles">
+    <p class="catalog-count">{{ routes|length }} {{ 'ruta disponible' if routes|length == 1 else 'rutas disponibles' }}</p>
+    {% if routes %}
+      <div class="catalog-grid">{% include "usuario/route_list.html" %}</div>
+    {% else %}
+      <div class="panel empty"><h2>{{ 'Sin coincidencias' if query or category else 'Sin rutas publicadas' }}</h2>
+      {% if query or category %}<p>Prueba con otra palabra o área.</p>{% endif %}</div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

@@ -1,7 +1,7 @@
 from saferise.models.supabase import request
 
 
-ROUTE_FIELDS = "id,title,description,resources(id,title,url,institution_id)"
+ROUTE_FIELDS = "id,title,description,category:diagnosis_categories(name),resources(id,title,url,institution_id)"
 
 
 def questionnaire(token):
@@ -11,7 +11,7 @@ def questionnaire(token):
         token=token,
         params={
             "select": (
-                "id,title,questions(id,position,question_text,is_required,"
+                "id,title,questions(id,position,question_text,is_required,category:diagnosis_categories(name),"
                 "question_options(id,position,option_text))"
             ),
             "title": "eq.Bienvenida a SafeRise",
