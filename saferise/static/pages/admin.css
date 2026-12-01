@@ -1,0 +1,36 @@
+/* SafeRise admin view styles. */
+.admin-layout { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.admin-sidebar { background: #f8eef1; position: sticky; top: 1rem; }
+.admin-sidebar nav { display: flex; flex-direction: column; gap: .25rem; margin-top: .65rem; }
+.admin-sidebar nav a { padding: .55rem .65rem; border-radius: .65rem; text-decoration: none; }
+.admin-sidebar nav a:hover, .admin-sidebar [aria-current="page"] { background: #e9d8ea; }
+.admin-sidebar .icon { margin-right: .3rem; }
+.admin-content { display: grid; gap: .9rem; min-width: 0; }
+.admin-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: center; }
+.admin-heading h1 { margin: 0 0 .2rem; }
+.admin-heading p { color: var(--muted); margin: 0; }
+.admin-stats, .admin-columns { display: grid; gap: .8rem; margin: 0; }
+.admin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin-stats dd { font-size: 1.65rem; margin: .25rem 0 0; font-weight: 750; }
+.admin-stats dt, .admin-list small { color: var(--muted); }
+.admin-stats dt .feature-icon { display: grid; width: 1.9rem; height: 1.9rem; margin-bottom: .45rem; }
+.admin-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.admin-record { border-top: 1px solid var(--line); padding-block: .7rem; }
+.admin-record > summary { cursor: pointer; }
+.admin-record[open] > summary { margin-bottom: .75rem; }
+.admin-record-forms { display: grid; gap: .9rem; margin-top: .75rem; }
+.admin-record-forms form + form { border-top: 1px solid var(--line); padding-top: .8rem; }
+.form-stack .admin-check { display: flex; gap: .4rem; align-items: center; }
+.admin-check input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--purple); }
+.admin-content textarea { width: 100%; font: inherit; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .75rem; background: #faf0f3; }
+.admin-list li { align-items: center; gap: .5rem; }
+.admin-list small { display: block; }
+.admin-questions > li { margin-bottom: .75rem; }
+.admin-questions ul span { color: var(--muted); }
+.admin-table-caption { text-align: left; font-weight: 650; padding: .55rem .45rem; }
+@media (max-width: 850px) {
+  .admin-layout, .admin-columns { grid-template-columns: minmax(0, 1fr); }
+  .admin-sidebar { position: static; }
+  .admin-sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

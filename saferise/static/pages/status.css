@@ -1,0 +1,4 @@
+/* SafeRise status and error message styles. */
+.status-panel { max-width: 54rem; margin-inline: auto; border-top: 4px solid #8a6d92; }
+.status-panel h1 { color: var(--purple-dark); }
+.status-panel .button { margin-top: .35rem; }

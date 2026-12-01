@@ -1,0 +1,6 @@
+/* SafeRise org-user view styles. */
+.member-heading { margin-bottom: .85rem; }
+.member-heading h1 { margin: .2rem 0 0; }
+.member-heading .org-switch { max-width: 100%; }
+.member-details > summary { cursor: pointer; font-weight: 650; }
+.member-details[open] > summary { margin-bottom: .65rem; }

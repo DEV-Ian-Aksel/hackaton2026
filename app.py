@@ -11,6 +11,37 @@ from saferise.controllers.seguridad import register_shared
 from saferise.controllers.usuario.web import web
 from saferise.controllers.usuario_organizacion.web import usuario_organizacion
 
+
+PAGE_STYLESHEETS = (
+    "landing",
+    "auth",
+    "user",
+    "support",
+    "admin",
+    "org-admin",
+    "org-user",
+    "status",
+)
+
+
+def page_stylesheets_for_endpoint(endpoint):
+    if not endpoint:
+        return ()
+    if endpoint == "web.landing":
+        return ("landing", "support")
+    if endpoint in {"web.login", "web.register"}:
+        return ("auth",)
+    if endpoint == "web.help_page":
+        return ("support",)
+    blueprint = endpoint.partition(".")[0]
+    stylesheet = {
+        "web": "user",
+        "administrador": "admin",
+        "administrador_organizacion": "org-admin",
+        "usuario_organizacion": "org-user",
+    }.get(blueprint)
+    return (stylesheet,) if stylesheet else ()
+
 def create_app(config=None):
     load_dotenv()
     app = Flask(
@@ -28,8 +59,15 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
-    stylesheet = Path(app.static_folder) / "styles.css"
-    app.jinja_env.globals["styles_version"] = sha256(stylesheet.read_bytes()).hexdigest()[:12]
+    static_root = Path(app.static_folder)
+    css_assets = {"base": static_root / "styles.css"}
+    css_assets.update({name: static_root / "pages" / f"{name}.css" for name in PAGE_STYLESHEETS})
+    app.jinja_env.globals["css_versions"] = {
+        name: sha256(path.read_bytes()).hexdigest()[:12]
+        for name, path in css_assets.items()
+    }
+    app.jinja_env.globals["page_stylesheets_for_endpoint"] = page_stylesheets_for_endpoint
+    app.jinja_env.globals["styles_version"] = app.jinja_env.globals["css_versions"]["base"]
 
     for name in ("SECRET_KEY", "SUPABASE_URL", "SUPABASE_KEY"):
         if not app.config[name]:

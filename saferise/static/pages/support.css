@@ -1,0 +1,15 @@
+/* SafeRise support and referral directory styles. */
+.support-directory { display: grid; gap: .75rem; }
+.support-directory .section-header { margin-bottom: 0; }
+.support-disclaimer { padding: .75rem .9rem; margin: 0; border: 1px solid #edc9d5; border-radius: .75rem; background: #fff3f5; color: #572f40; }
+.support-contact-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.support-contact-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem .8rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .8rem; background: #fffafb; }
+.support-contact-list li > div { display: grid; gap: .18rem; }
+.support-contact-list small { color: var(--muted); }
+.support-contact-list a { font-size: .87rem; font-weight: 650; overflow-wrap: anywhere; }
+.support-phone { min-width: 7.5rem; padding: .4rem .7rem; border-radius: 1rem; background: #eee4f5; text-align: center; text-decoration: none; }
+.support-source-note { margin: 0; color: var(--muted); font-size: .82rem; }
+@media (max-width: 640px) {
+  .support-contact-list li { grid-template-columns: minmax(0, 1fr); }
+  .support-contact-list .support-phone { justify-self: start; }
+}

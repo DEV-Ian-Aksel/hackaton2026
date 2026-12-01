@@ -4,7 +4,7 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
-from app import create_app
+from app import PAGE_STYLESHEETS, create_app, page_stylesheets_for_endpoint
 from saferise.models.supabase import SupabaseError
 from saferise.models.usuario import onboarding
 
@@ -313,3 +313,86 @@ class RoleFlows(TestCase):
             self.assertEqual(self.client.get(ADMIN + "/").location, ADMIN + "/ingresar")
         with self.client.session_transaction() as session:
             self.assertNotIn("access_token", session)
+
+
+class ViewStylesAndPublicInfo(TestCase):
+    def setUp(self):
+        self.app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test-secret",
+            "SESSION_COOKIE_SECURE": False,
+            "SUPABASE_URL": "https://example.invalid",
+            "SUPABASE_KEY": "test-key",
+        })
+        self.client = self.app.test_client()
+
+    def test_stylesheets_are_selected_by_view_type(self):
+        cases = {
+            "web.landing": "landing",
+            "web.login": "auth",
+            "web.register": "auth",
+            "web.help_page": "support",
+            "web.questionnaire": "user",
+            "administrador.inicio": "admin",
+            "administrador_organizacion.resource_form": "org-admin",
+            "usuario_organizacion.inicio": "org-user",
+        }
+        for endpoint, stylesheet in cases.items():
+            with self.subTest(endpoint=endpoint):
+                self.assertIn(stylesheet, page_stylesheets_for_endpoint(endpoint))
+        self.assertEqual(page_stylesheets_for_endpoint(None), ())
+
+    def test_versioned_page_stylesheets_are_linked_and_served(self):
+        from hashlib import sha256
+        from pathlib import Path
+
+        static_root = Path(self.app.static_folder)
+        for name in PAGE_STYLESHEETS:
+            with self.subTest(stylesheet=name):
+                path = static_root / "pages" / f"{name}.css"
+                expected_version = sha256(path.read_bytes()).hexdigest()[:12]
+                self.assertEqual(self.app.jinja_env.globals["css_versions"][name], expected_version)
+                response = self.client.get(f"/static/pages/{name}.css?v={expected_version}")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("text/css", response.content_type)
+                self.assertTrue(response.data.strip())
+                response.close()
+
+        for endpoint, path, stylesheet in (
+            ("web.landing", "/", "landing"),
+            ("web.login", "/ingresar", "auth"),
+            ("web.register", "/registro", "auth"),
+        ):
+            with self.subTest(page=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                version = self.app.jinja_env.globals["css_versions"][stylesheet]
+                self.assertIn(f"/static/pages/{stylesheet}.css?v={version}", response.get_data(as_text=True))
+
+        from unittest.mock import patch
+        with patch("saferise.controllers.usuario.web.support.violet_points", return_value=[]):
+            support_response = self.client.get("/apoyo")
+        support_version = self.app.jinja_env.globals["css_versions"]["support"]
+        self.assertIn(f"/static/pages/support.css?v={support_version}", support_response.get_data(as_text=True))
+
+        with self.app.test_request_context("/status"):
+            status_html = self.app.jinja_env.get_template("status.html").render(message="Aviso")
+        status_version = self.app.jinja_env.globals["css_versions"]["status"]
+        self.assertIn(f"/static/pages/status.css?v={status_version}", status_html)
+
+    def test_landing_prices_and_support_directory_are_clear(self):
+        landing = self.client.get("/").get_data(as_text=True)
+        for phrase in (
+            "$0", "Registro y perfil", "Diagnóstico personalizado", "Rutas personalizadas",
+            "Directorios de apoyo", "Recursos informativos", "Comunidades de networking",
+            "$49 MXN", "$99 MXN", "$149 MXN", "$199 MXN", "SafeRise no procesa pagos",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, landing)
+
+        from unittest.mock import patch
+        with patch("saferise.controllers.usuario.web.support.violet_points", return_value=[]):
+            support = self.client.get("/apoyo").get_data(as_text=True)
+        for phrase in ("no agenda citas", "tel:911", "tel:079", "PROFEDET", "Instancia Municipal", "Instituto Hidalguense"):
+            with self.subTest(contact=phrase):
+                self.assertIn(phrase.casefold(), support.casefold())

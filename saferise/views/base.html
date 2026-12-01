@@ -1,4 +1,6 @@
 {% from "icons.html" import icon %}
+{% set current = request.endpoint %}
+{% set page_styles = page_stylesheets_for_endpoint(current) %}
 <!doctype html>
 <html lang="es-MX">
 <head>
@@ -7,11 +9,12 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=styles_version) }}">
+  {% for page_style in page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='pages/' ~ page_style ~ '.css', v=css_versions[page_style]) }}">{% endfor %}
+  {% block extra_styles %}{% endblock %}
   <script defer src="{{ url_for('static', filename='interface.js') }}"></script>
   <title>{% block title %}SafeRise · Tulancingo{% endblock %}</title>
 </head>
 <body{% if request.endpoint in ('web.login', 'web.register') %} class="auth-page {{ 'registration-page' if request.endpoint == 'web.register' else 'login-page' }}"{% endif %}>
-  {% set current = request.endpoint %}
   {% set signed_in = session.get('access_token') %}
   {% set authenticating = current in ('web.login', 'web.register', 'administrador.login', 'administrador_organizacion.login') %}
   {% set admin_areas = ('administrador', 'administrador_organizacion') %}
@@ -59,6 +62,7 @@
       </div>
       {% elif not authenticating %}
       <nav class="public-nav" aria-label="Acceso">
+        <a href="{{ url_for('web.landing') }}#precios">Precios</a>
         <a href="{{ url_for('web.login') }}">Iniciar sesión</a>
         <a class="button primary" href="{{ url_for('web.register') }}">Crear cuenta</a>
       </nav>
